@@ -14,7 +14,7 @@ export function Avatar({ name, size = 36 }: { name: string; size?: 36 | 56 }) {
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-iris-soft font-medium text-iris shadow-[inset_0_0_0_1px_rgba(154,156,255,0.25)] ${size === 56 ? 'size-14 text-lg' : 'size-9 text-[13px]'}`}>
+      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-iris-soft font-medium text-iris shadow-[inset_0_0_0_1px_var(--color-iris-line)] ${size === 56 ? 'size-14 text-lg' : 'size-9 text-[13px]'}`}>
       {initials(name)}
     </span>
   );

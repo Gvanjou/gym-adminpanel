@@ -68,7 +68,7 @@ async function Body({ lang, d }: { lang: Lang; d: Dict }) {
 
       {/* What is live: every switch as a lit or unlit mark, and what the panel has changed. */}
       <section aria-label={t.live} className="panel relative isolate grid gap-6 overflow-hidden p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-        <span aria-hidden="true" className="pointer-events-none absolute -top-32 right-0 -z-10 h-72 w-[60%] bg-[radial-gradient(ellipse_at_top,rgba(129,131,244,0.16),transparent_70%)]" />
+        <span aria-hidden="true" className="pointer-events-none absolute -top-32 right-0 -z-10 h-72 w-[60%] bg-[radial-gradient(ellipse_at_top,var(--color-iris-glow),transparent_70%)]" />
         <div className="grid min-w-0 gap-4">
           <p className="flex items-center gap-2 text-sm text-muted">
             <span aria-hidden="true" className="relative flex size-2">

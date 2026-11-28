@@ -63,7 +63,7 @@ function Tooltip({ point, x, y }: { point: ChartPoint; x: number; y: number }) {
   return (
     <div
       role="status"
-      className="pointer-events-none absolute z-10 grid min-w-28 gap-0.5 rounded-xl bg-elevated px-3 py-2 text-sm shadow-[inset_0_0_0_1px_var(--color-hairline),0_8px_24px_rgba(0,0,0,0.45)]"
+      className="pointer-events-none absolute z-10 grid min-w-28 gap-0.5 rounded-xl bg-elevated px-3 py-2 text-sm shadow-[inset_0_0_0_1px_var(--color-hairline),0_8px_24px_var(--color-shadow)]"
       style={{ left: pct(x), bottom: `min(calc(${pct(y)} + 12px), calc(100% - 4.5rem))`, transform: `translateX(${left ? 'calc(-100% - 12px)' : '12px'})` }}>
       <span className="whitespace-nowrap text-faint">{point.label}</span>
       {point.rows.map((r) => (

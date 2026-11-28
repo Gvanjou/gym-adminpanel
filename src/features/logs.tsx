@@ -52,7 +52,7 @@ export function ResolveButton({ id, fixed, labels }: { id: number; fixed: boolea
         })
       }
       className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-[15px] font-medium transition-[background-color,scale] duration-150 enabled:active:scale-[0.97] disabled:opacity-60 ${
-        fixed ? 'bg-surface text-text shadow-[inset_0_0_0_1px_var(--color-edge)] hover:bg-elevated' : 'bg-iris-deep text-white hover:bg-[#5a53e6]'
+        fixed ? 'bg-surface text-text shadow-[inset_0_0_0_1px_var(--color-edge)] hover:bg-elevated' : 'bg-iris-deep text-white hover:bg-iris-hover'
       }`}>
       {pending ? <LoaderCircle aria-hidden="true" size={18} className="animate-spin" /> : fixed ? <RotateCcw aria-hidden="true" size={18} /> : <Check aria-hidden="true" size={18} />}
       {fixed ? labels.reopen : labels.markFixed}

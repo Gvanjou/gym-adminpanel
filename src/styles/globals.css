@@ -15,6 +15,16 @@
   --color-iris: #9a9cff;
   --color-iris-soft: rgba(154, 156, 255, 0.14);
   --color-iris-deep: #4b44d6;
+  /* An Iris button under the pointer, and the tints around Iris and orange (outlines, glows): per theme. */
+  --color-iris-hover: #5a53e6;
+  --color-iris-line: rgba(154, 156, 255, 0.3);
+  --color-iris-glow: rgba(129, 131, 244, 0.18);
+  --color-danger-line: rgba(251, 146, 60, 0.4);
+  --color-shadow: rgba(0, 0, 0, 0.45);
+  /* A table's header band and a row under the pointer; the veil behind a dialog. */
+  --color-wash: rgba(255, 255, 255, 0.02);
+  --color-wash-hover: rgba(255, 255, 255, 0.03);
+  --color-overlay: rgba(0, 0, 0, 0.65);
   --color-gold: #d4af5f;
   --color-danger: #fb923c;
   /* meaningful boundaries (input outlines, unselected controls), >= 3:1 on the ground */
@@ -67,6 +77,72 @@
 }
 html:lang(ka) {
   --font-heading: "BPG Nino Mtavruli", "BPG Nino Mtavruli Punctuation", var(--font-firago), system-ui, sans-serif;
+}
+
+/*
+ * Light (founder, 28 Nov): the app's light Iris palette (design/redesign/15), with gold and orange one step darker
+ * so every text colour holds 4.5:1 on all three layers here (the app keeps gold and orange off its raised layer
+ * instead). The same values twice: chosen in the panel (data-theme), or System following the device.
+ */
+:root[data-theme="light"] {
+  --color-ground: #f6f6fb;
+  --color-surface: #ffffff;
+  --color-elevated: #ecedf7;
+  --color-text: #0d0f11;
+  --color-muted: #4a515b;
+  --color-faint: #575d6c;
+  --color-iris: #4b44d6;
+  --color-iris-soft: rgba(75, 68, 214, 0.1);
+  --color-iris-deep: #4b44d6;
+  --color-iris-hover: #3f38c2;
+  --color-iris-line: rgba(75, 68, 214, 0.3);
+  --color-iris-glow: rgba(75, 68, 214, 0.1);
+  --color-gold: #7c5f1b;
+  --color-danger: #a34a08;
+  --color-danger-line: rgba(163, 74, 8, 0.4);
+  --color-edge: #80869a;
+  --color-hairline: rgba(13, 15, 17, 0.1);
+  --color-shadow: rgba(13, 15, 17, 0.12);
+  --color-wash: rgba(13, 15, 17, 0.025);
+  --color-wash-hover: rgba(13, 15, 17, 0.04);
+  --color-overlay: rgba(13, 15, 17, 0.32);
+  --color-chart-1: #4b44d6;
+  --color-chart-2: #6b7180;
+  --color-chart-deep: #352fa8;
+  --color-chart-pale: #a9a5f2;
+  --color-grid: rgba(13, 15, 17, 0.08);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --color-ground: #f6f6fb;
+    --color-surface: #ffffff;
+    --color-elevated: #ecedf7;
+    --color-text: #0d0f11;
+    --color-muted: #4a515b;
+    --color-faint: #575d6c;
+    --color-iris: #4b44d6;
+    --color-iris-soft: rgba(75, 68, 214, 0.1);
+    --color-iris-deep: #4b44d6;
+    --color-iris-hover: #3f38c2;
+    --color-iris-line: rgba(75, 68, 214, 0.3);
+    --color-iris-glow: rgba(75, 68, 214, 0.1);
+    --color-gold: #7c5f1b;
+    --color-danger: #a34a08;
+    --color-danger-line: rgba(163, 74, 8, 0.4);
+    --color-edge: #80869a;
+    --color-hairline: rgba(13, 15, 17, 0.1);
+    --color-shadow: rgba(13, 15, 17, 0.12);
+    --color-wash: rgba(13, 15, 17, 0.025);
+    --color-wash-hover: rgba(13, 15, 17, 0.04);
+    --color-overlay: rgba(13, 15, 17, 0.32);
+    --color-chart-1: #4b44d6;
+    --color-chart-2: #6b7180;
+    --color-chart-deep: #352fa8;
+    --color-chart-pale: #a9a5f2;
+    --color-grid: rgba(13, 15, 17, 0.08);
+    color-scheme: light;
+  }
 }
 
 html {
@@ -137,6 +213,15 @@ select {
   transition:
     border-color 150ms,
     background-color 150ms;
+}
+/* The chevron's grey follows the theme (an image can't read a variable). */
+:root[data-theme="light"] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234a515b' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234a515b' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
 }
 select:hover {
   background-color: var(--color-elevated);

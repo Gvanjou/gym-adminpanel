@@ -10,6 +10,8 @@ import type { Permission } from '@/lib/api/types';
 import { signOut } from '@/server/actions';
 
 import { LanguageSwitch } from './LanguageSwitch';
+import { ThemeSwitch } from './ThemeSwitch';
+import type { Theme } from '@/lib/theme';
 
 /** Every screen of the panel, in menu order, with the permission that opens it. */
 type Group = 'business' | 'content' | 'community' | 'team';
@@ -43,7 +45,7 @@ export type Member = { name: string; role: string; permissions: Permission[] };
  * the member's role opens; the api refuses the rest whatever the menu shows. While the member is still
  * being read (`member` null) the column is drawn with placeholders, so the page beside it never waits.
  */
-export function Nav({ brand, member, lang, d, groups }: { brand: string; member: Member | null; lang: Lang; d: Dict['nav']; groups: Dict['ops']['groups'] }) {
+export function Nav({ brand, member, lang, d, groups, theme, themeNames }: { brand: string; member: Member | null; lang: Lang; d: Dict['nav']; groups: Dict['ops']['groups']; theme: Theme; themeNames: Dict['theme'] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const items = member ? ITEMS.filter((i) => member.permissions.includes(i.needs)) : [];
@@ -98,6 +100,7 @@ export function Nav({ brand, member, lang, d, groups }: { brand: string; member:
           </div>
         )}
         <LanguageSwitch lang={lang} label={d.language} />
+        <ThemeSwitch theme={theme} label={themeNames.label} names={themeNames} />
       </div>
       <form action={signOut}>
         <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-muted transition-colors hover:bg-surface hover:text-text">

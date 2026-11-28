@@ -12,6 +12,8 @@ import { activeSchema, appCodeSchema, check, codeSchema, customerSchema, deleteC
 
 import { callApi, type ApiFailure } from './api';
 import { getI18n, writeLang } from './lang';
+import { writeTheme } from './theme';
+import { isTheme } from '@/lib/theme';
 import { dropSession, readSession, SECOND_STEP, writeSession } from './session';
 
 /*
@@ -34,6 +36,13 @@ async function failed(f: ApiFailure, values?: Record<string, string>): Promise<F
 export async function setLanguage(data: FormData): Promise<void> {
   const lang = data.get('lang');
   if (isLang(lang)) await writeLang(lang);
+  refresh();
+}
+
+/** The theme switch: System, Light or Dark, remembered for a year; the page re-renders in it. */
+export async function setTheme(data: FormData): Promise<void> {
+  const theme = data.get('theme');
+  if (isTheme(theme)) await writeTheme(theme);
   refresh();
 }
 

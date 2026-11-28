@@ -305,7 +305,7 @@ async function Body({ id, lang, d }: { id: string; lang: Lang; d: Dict }) {
                     {t.export}
                   </a>
                 </Card>
-                <Card className="grid gap-4 shadow-[inset_0_0_0_1px_rgba(251,146,60,0.35)]">
+                <Card className="grid gap-4 shadow-[inset_0_0_0_1px_var(--color-danger-line)]">
                   <div className="grid max-w-[60ch] gap-1">
                     <p className="flex items-center gap-2 text-danger">
                       <TriangleAlert aria-hidden="true" size={16} />

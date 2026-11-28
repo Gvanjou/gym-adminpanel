@@ -20,7 +20,7 @@ export function PromoCreate({ d }: { d: Dict['ops']['promos'] }) {
   return (
     <div className="grid gap-4">
       {state.code ? (
-        <div role="status" className="grid gap-3 rounded-2xl bg-iris-soft p-4 shadow-[inset_0_0_0_1px_rgba(154,156,255,0.35)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div role="status" className="grid gap-3 rounded-2xl bg-iris-soft p-4 shadow-[inset_0_0_0_1px_var(--color-iris-line)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
           <div className="grid gap-1">
             <p className="text-sm text-muted">{d.madeTitle}</p>
             <p className="num text-2xl tracking-wider break-all select-all">{state.code}</p>

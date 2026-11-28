@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { Notice } from '@/components/ui';
 import { BRAND_NAME } from '@/config';
 import { LanguageSwitch } from '@/features/LanguageSwitch';
+import { ThemeSwitch } from '@/features/ThemeSwitch';
+import { readTheme } from '@/server/theme';
 import { SignInForm } from '@/features/SignInForm';
 import { fill } from '@/i18n';
 import { getI18n } from '@/server/lang';
@@ -28,12 +30,14 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
     <main className="mx-auto grid min-h-dvh w-full max-w-sm content-center gap-6 px-4 py-12">
       <div className="flex items-center justify-between">
         <div className="text-sm text-faint">{fill(d.brand, { brand: BRAND_NAME })}</div>
-        <LanguageSwitch lang={lang} label={d.nav.language} />
+        <div className="flex items-center gap-2">
+          <ThemeSwitch theme={await readTheme()} label={d.theme.label} names={d.theme} />
+          <LanguageSwitch lang={lang} label={d.nav.language} />
+        </div>
       </div>
       {ended ? <Notice>{d.signIn.ended}</Notice> : null}
       {/* Google first (plan/54 G4); the email code stays until the Tester passes the new flow (§8 D4). */}
-      <GoogleSignIn d={d} notice={notice} notInvited={notInvited} />
-      <SignInForm d={d} />
+      <SignInForm d={d} providers={<GoogleSignIn d={d} notice={notice} notInvited={notInvited} />} />
     </main>
   );
 }

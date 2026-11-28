@@ -52,7 +52,7 @@ export function Table({ label, head, children }: { label: string; head: string[]
     <div className="panel overflow-x-auto">
       <table aria-label={label} className="w-full min-w-[640px] border-collapse text-left text-[15px]">
         <thead>
-          <tr className="border-b border-hairline bg-white/[0.02] text-[13px] text-faint">
+          <tr className="border-b border-hairline bg-wash text-[13px] text-faint">
             {head.map((h) => (
               <th key={h} scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">
                 {h}
@@ -60,7 +60,7 @@ export function Table({ label, head, children }: { label: string; head: string[]
             ))}
           </tr>
         </thead>
-        <tbody className="[&>tr]:border-b [&>tr]:border-hairline [&>tr]:transition-colors [&>tr:hover]:bg-white/[0.03] [&>tr:last-child]:border-0 [&_td]:px-4 [&_td]:py-3 [&_td]:align-middle">{children}</tbody>
+        <tbody className="[&>tr]:border-b [&>tr]:border-hairline [&>tr]:transition-colors [&>tr:hover]:bg-wash-hover [&>tr:last-child]:border-0 [&_td]:px-4 [&_td]:py-3 [&_td]:align-middle">{children}</tbody>
       </table>
     </div>
   );
@@ -91,7 +91,7 @@ export function Loading({ label, children }: { label: string; children: ReactNod
 export function TableSkeleton({ rows = 8 }: { rows?: number }) {
   return (
     <div className="panel overflow-hidden">
-      <div className="flex gap-6 border-b border-hairline bg-white/[0.02] px-4 py-3">
+      <div className="flex gap-6 border-b border-hairline bg-wash px-4 py-3">
         <Skeleton className="h-3.5 w-28" />
         <Skeleton className="h-3.5 w-20" />
         <Skeleton className="h-3.5 w-16" />

@@ -81,11 +81,11 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'secondary' | 'quiet' | 'danger'; small?: boolean; busy?: boolean }) {
   const look =
     kind === 'primary'
-      ? 'bg-iris-deep text-white hover:bg-[#5a53e6] disabled:bg-elevated disabled:text-muted'
+      ? 'bg-iris-deep text-white hover:bg-iris-hover disabled:bg-elevated disabled:text-muted'
       : kind === 'secondary'
         ? 'bg-surface text-text shadow-[inset_0_0_0_1px_var(--color-edge)] hover:bg-elevated disabled:text-faint'
         : kind === 'danger'
-          ? 'bg-danger/10 text-danger shadow-[inset_0_0_0_1px_rgba(251,146,60,0.45)] hover:bg-danger/20 disabled:text-faint'
+          ? 'bg-danger/10 text-danger shadow-[inset_0_0_0_1px_var(--color-danger-line)] hover:bg-danger/20 disabled:text-faint'
           : 'text-muted hover:text-text disabled:text-faint';
   return (
     <button

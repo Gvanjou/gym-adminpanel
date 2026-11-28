@@ -217,7 +217,7 @@ function EditDialog({ target, onClose, d }: { target: Target; onClose: () => voi
         e.preventDefault();
         tryClose();
       }}
-      className="m-auto flex h-[min(100dvh-2rem,52rem)] w-[min(100vw-2rem,68rem)] max-w-none flex-col overflow-hidden rounded-2xl bg-surface p-0 text-text shadow-[inset_0_0_0_1px_var(--color-hairline),0_24px_80px_rgba(0,0,0,0.6)] backdrop:bg-black/65 backdrop:backdrop-blur-sm max-sm:h-dvh max-sm:max-h-none max-sm:w-screen max-sm:rounded-none open:animate-[rise_260ms_cubic-bezier(0.22,1,0.36,1)]">
+      className="m-auto flex h-[min(100dvh-2rem,52rem)] w-[min(100vw-2rem,68rem)] max-w-none flex-col overflow-hidden rounded-2xl bg-surface p-0 text-text shadow-[inset_0_0_0_1px_var(--color-hairline),0_24px_80px_var(--color-shadow)] backdrop:bg-overlay backdrop:backdrop-blur-sm max-sm:h-dvh max-sm:max-h-none max-sm:w-screen max-sm:rounded-none open:animate-[rise_260ms_cubic-bezier(0.22,1,0.36,1)]">
       <header className="grid gap-3 border-b border-hairline px-5 pt-4 sm:px-6">
         <div className="flex items-start justify-between gap-4">
           <div className="grid min-w-0 gap-0.5">

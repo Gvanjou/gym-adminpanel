@@ -5,6 +5,7 @@ import { Toaster } from 'sonner';
 import { BRAND_NAME } from '@/config';
 import { fill } from '@/i18n';
 import { getI18n } from '@/server/lang';
+import { readTheme } from '@/server/theme';
 import { fontVariables } from '@/styles/fonts';
 import '@/styles/globals.css';
 
@@ -14,13 +15,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const { lang } = await getI18n();
+  const [{ lang }, theme] = await Promise.all([getI18n(), readTheme()]);
   return (
-    <html lang={lang} className={fontVariables}>
+    // System leaves the attribute off, so the stylesheet follows the device; a choice is drawn from the first paint.
+    <html lang={lang} className={fontVariables} data-theme={theme === 'system' ? undefined : theme}>
       <body className="min-h-dvh">
         {children}
         {/* Finished actions are confirmed here; errors stay next to the form that failed. */}
-        <Toaster theme="dark" position="bottom-right" toastOptions={{ classNames: { toast: 'rounded-xl! bg-elevated! text-text! border-edge!' } }} />
+        <Toaster theme={theme} position="bottom-right" toastOptions={{ classNames: { toast: 'rounded-xl! bg-elevated! text-text! border-edge!' } }} />
       </body>
     </html>
   );

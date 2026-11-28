@@ -84,7 +84,7 @@ export function SetUpApp({ d, email }: { d: Dict; email: string }) {
           {t.saved}
         </label>
         {saved ? (
-          <Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-iris-deep px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#5a53e6]">
+          <Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-iris-deep px-5 text-[15px] font-medium text-white transition-colors hover:bg-iris-hover">
             {t.open}
           </Link>
         ) : (

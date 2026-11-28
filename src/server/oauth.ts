@@ -3,6 +3,7 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 
 import type { AdminSessionResponse } from '@/lib/api/types';
+import type { Theme } from '@/lib/theme';
 
 import { apiBase, callApi } from './api';
 import { SECOND_STEP, SESSION_COOKIE, sessionMaxAge } from './session';
@@ -37,17 +38,22 @@ const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)}
  * and a redirect would still belong to the navigation that came from Google, so the browser wouldn't send it.
  * The refresh starts a new navigation from this page, which carries it.
  */
-export function onward(to: string, text: string): NextResponse {
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=${escape(to)}"><title>${escape(text)}</title></head><body style="margin:0;display:grid;place-items:center;min-height:100dvh;background:#0b0c14;color:#e6e7f2;font:16px system-ui"><p>${escape(text)}</p></body></html>`;
+const DARK = 'background:#0a0b0d;color:#f4f5f7';
+const LIGHT = 'background:#f6f6fb;color:#0d0f11';
+
+export function onward(to: string, text: string, theme: Theme = 'system'): NextResponse {
+  // The panel's own ground and text (globals.css), in the visitor's theme; System follows the device.
+  const colours = theme === 'light' ? `body{${LIGHT}}` : `body{${DARK}}${theme === 'system' ? `@media (prefers-color-scheme:light){body{${LIGHT}}}` : ''}`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=${escape(to)}"><title>${escape(text)}</title><style>body{margin:0;display:grid;place-items:center;min-height:100dvh;font:16px system-ui}${colours}</style></head><body><p>${escape(text)}</p></body></html>`;
   return new NextResponse(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
 }
 
 /** Swaps the return's code for a staff session: in, or back to sign-in with what to say. */
-export async function finishStaffSignIn(origin: string, code: string, returning: string): Promise<NextResponse> {
+export async function finishStaffSignIn(origin: string, code: string, returning: string, theme: Theme = 'system'): Promise<NextResponse> {
   const r = await callApi<AdminSessionResponse>('/v1/admin/session/oauth', { body: { code } });
   const back = (notice: SignInNotice) => NextResponse.redirect(new URL(`/sign-in?auth=${notice}`, origin), 303);
   if (r.ok) {
-    const res = onward(r.data.me.mfa === 'ok' ? '/' : SECOND_STEP, returning);
+    const res = onward(r.data.me.mfa === 'ok' ? '/' : SECOND_STEP, returning, theme);
     res.cookies.set(SESSION_COOKIE, r.data.sessionToken, { httpOnly: true, secure: true, sameSite: 'strict', path: '/', maxAge: sessionMaxAge(r.data.expiresAt, Date.now()) });
     res.cookies.set(NOT_INVITED_COOKIE, '', { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 0 });
     return res;

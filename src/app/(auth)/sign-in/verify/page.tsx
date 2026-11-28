@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 
 import { BRAND_NAME } from '@/config';
 import { LanguageSwitch } from '@/features/LanguageSwitch';
+import { ThemeSwitch } from '@/features/ThemeSwitch';
+import { readTheme } from '@/server/theme';
 import { AppCodeForm, SetUpApp } from '@/features/SecondStep';
 import { fill } from '@/i18n';
 import type { AdminMe } from '@/lib/api/types';
@@ -28,7 +30,10 @@ export default async function SecondStep() {
     <main className="mx-auto grid min-h-dvh w-full max-w-md content-center gap-6 px-4 py-12">
       <div className="flex items-center justify-between">
         <p className="text-sm text-faint">{fill(d.brand, { brand: BRAND_NAME })}</p>
-        <LanguageSwitch lang={lang} label={d.nav.language} />
+        <div className="flex items-center gap-2">
+          <ThemeSwitch theme={await readTheme()} label={d.theme.label} names={d.theme} />
+          <LanguageSwitch lang={lang} label={d.nav.language} />
+        </div>
       </div>
       {me.mfa === 'code' ? <AppCodeForm d={d} /> : <SetUpApp d={d} email={me.email} />}
     </main>

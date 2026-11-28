@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState, type FormEvent } from 'react';
+import { useActionState, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
 import { Button, Notice, SubmitButton, TextField } from '@/components/ui';
 import { fill, type Dict } from '@/i18n';
@@ -13,7 +13,8 @@ import { requestCode, verifyCode } from '@/server/actions';
  * the page's scripts load; with scripts, the schema answers before any request. The first step says the
  * same thing for every email, so it never tells who is staff.
  */
-export function SignInForm({ d }: { d: Dict }) {
+/** `providers`: Google (and Apple) sign-in, drawn under the title and lead, above the email step (spec 22 §5.1). */
+export function SignInForm({ d, providers }: { d: Dict; providers?: ReactNode }) {
   const [sent, sendAction] = useActionState(requestCode, IDLE);
   const [verified, verifyAction] = useActionState(verifyCode, IDLE);
   // The browser's own check, kept against the server answer it was made after: a newer answer wins.
@@ -62,15 +63,18 @@ export function SignInForm({ d }: { d: Dict }) {
 
   const wrong = (client?.after === sent ? client.wrong : sent.wrong) ?? [];
   return (
-    <form className="grid gap-5" action={sendAction} onSubmit={(e) => precheck(e, emailSchema, sent)} noValidate>
+    <div className="grid gap-5">
       <div className="grid gap-2">
         <h1 className="text-2xl font-medium">{d.signIn.title}</h1>
         <p className="text-muted">{d.signIn.lead}</p>
       </div>
-      <TextField name="email" label={d.signIn.email} type="email" autoComplete="email" defaultValue={sent.values?.email} error={wrong.includes('email') ? fieldText(d, 'email') : null} autoFocus />
-      {sent.message ? <Notice tone="error">{sent.message}</Notice> : null}
-      <SubmitButton>{d.signIn.send}</SubmitButton>
-    </form>
+      {providers}
+      <form className="grid gap-5" action={sendAction} onSubmit={(e) => precheck(e, emailSchema, sent)} noValidate>
+        <TextField name="email" label={d.signIn.email} type="email" autoComplete="email" defaultValue={sent.values?.email} error={wrong.includes('email') ? fieldText(d, 'email') : null} autoFocus />
+        {sent.message ? <Notice tone="error">{sent.message}</Notice> : null}
+        <SubmitButton>{d.signIn.send}</SubmitButton>
+      </form>
+    </div>
   );
 }
 

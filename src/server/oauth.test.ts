@@ -23,4 +23,10 @@ describe('Google sign-in to the panel (plan/54 G4)', () => {
     expect(html).toContain('<meta http-equiv="refresh" content="0;url=/sign-in/verify">');
     expect(html).toContain('Signing &#60;you&#62; in…');
   });
+
+  it('draws in the chosen theme, and follows the device for System', async () => {
+    expect(await onward('/', 'x', 'light').text()).toContain('body{background:#f6f6fb');
+    expect(await onward('/', 'x', 'dark').text()).not.toContain('prefers-color-scheme');
+    expect(await onward('/', 'x').text()).toContain('@media (prefers-color-scheme:light)');
+  });
 });
