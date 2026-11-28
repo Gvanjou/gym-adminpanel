@@ -12,6 +12,7 @@ import { getI18n } from '@/server/lang';
 import { readSession } from '@/server/session';
 import { NOT_INVITED_COOKIE, parseNotInvited, signInNotice } from '@/server/oauth';
 import { GoogleSignIn } from '@/features/GoogleSignIn';
+import { enabledSignIn } from '@/server/signIn';
 import { cookies } from 'next/headers';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,7 +38,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
       </div>
       {ended ? <Notice>{d.signIn.ended}</Notice> : null}
       {/* Google first (plan/54 G4); the email code stays until the Tester passes the new flow (§8 D4). */}
-      <SignInForm d={d} providers={<GoogleSignIn d={d} notice={notice} notInvited={notInvited} />} />
+      <SignInForm d={d} providers={(await enabledSignIn()).google ? <GoogleSignIn d={d} notice={notice} notInvited={notInvited} /> : null} />
     </main>
   );
 }
