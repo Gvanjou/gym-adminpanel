@@ -270,6 +270,13 @@ input:not([type='checkbox'], [type='radio'], [type='file']):focus-visible {
     transform: scaleX(0);
   }
 }
+/* The account menu (spec 23): a fade with a 4 px rise. */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
 @keyframes fade {
   from {
     opacity: 0;

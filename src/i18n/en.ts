@@ -1,7 +1,7 @@
 /** The panel's English. Georgian (ka.ts) is the main language and must have every key here. */
 export const en = {
   brand: '{brand} admin',
-  nav: { logs: 'Logs', settings: 'Settings', promos: 'Promo codes', boards: 'Leaderboards', push: 'Notifications', system: 'System', analytics: 'Analytics', sections: 'Sections', dashboard: 'Dashboard', customers: 'Customers', payments: 'Payments', exercises: 'Exercises', media: 'Videos', content: 'Other text', staff: 'Staff', activity: 'Activity log', signOut: 'Sign out', menu: 'Menu', closeMenu: 'Close menu', language: 'Language' },
+  nav: { logs: 'Logs', settings: 'Settings', promos: 'Promo codes', boards: 'Leaderboards', push: 'Notifications', system: 'System', analytics: 'Analytics', sections: 'Sections', dashboard: 'Dashboard', customers: 'Customers', payments: 'Payments', exercises: 'Exercises', media: 'Videos', content: 'Other text', staff: 'Staff', activity: 'Activity log', signOut: 'Sign out', menu: 'Menu', closeMenu: 'Close menu', language: 'Language', account: 'Account and settings' },
   theme: { label: 'Theme', system: 'System', light: 'Light', dark: 'Dark' },
   role: { owner: 'Owner', admin: 'Admin', content: 'Content editor', support: 'Support', viewer: 'Viewer' },
   roleHint: {

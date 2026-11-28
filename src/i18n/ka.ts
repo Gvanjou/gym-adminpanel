@@ -3,7 +3,7 @@ import type { Dict } from './en';
 /** The panel's main language. Written as Georgian, not translated word for word. */
 export const ka: Dict = {
   brand: '{brand} ადმინი',
-  nav: { logs: 'ლოგები', settings: 'პარამეტრები', promos: 'პრომოკოდები', boards: 'რეიტინგები', push: 'შეტყობინებები', system: 'სისტემა', analytics: 'ანალიტიკა', sections: 'განყოფილებები', dashboard: 'მთავარი', customers: 'მომხმარებლები', payments: 'გადახდები', exercises: 'სავარჯიშოები', media: 'ვიდეოები', content: 'სხვა ტექსტები', staff: 'თანამშრომლები', activity: 'ჟურნალი', signOut: 'გასვლა', menu: 'მენიუ', closeMenu: 'მენიუს დახურვა', language: 'ენა' },
+  nav: { logs: 'ლოგები', settings: 'პარამეტრები', promos: 'პრომოკოდები', boards: 'რეიტინგები', push: 'შეტყობინებები', system: 'სისტემა', analytics: 'ანალიტიკა', sections: 'განყოფილებები', dashboard: 'მთავარი', customers: 'მომხმარებლები', payments: 'გადახდები', exercises: 'სავარჯიშოები', media: 'ვიდეოები', content: 'სხვა ტექსტები', staff: 'თანამშრომლები', activity: 'ჟურნალი', signOut: 'გასვლა', menu: 'მენიუ', closeMenu: 'მენიუს დახურვა', language: 'ენა', account: 'ანგარიში და პარამეტრები' },
   theme: { label: 'თემა', system: 'სისტემური', light: 'ღია', dark: 'მუქი' },
   role: { owner: 'მფლობელი', admin: 'ადმინისტრატორი', content: 'კონტენტის რედაქტორი', support: 'მხარდაჭერა', viewer: 'დამკვირვებელი' },
   roleHint: {

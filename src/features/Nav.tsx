@@ -1,16 +1,14 @@
 'use client';
 
-import { Activity, BellRing, Bug, ChartPie, Contact, CreditCard, Dumbbell, LayoutDashboard, LoaderCircle, Settings, Ticket, Trophy, LogOut, Menu, ScrollText, Users, X, type LucideIcon } from 'lucide-react';
+import { Activity, BellRing, Bug, ChartPie, Contact, CreditCard, Dumbbell, LayoutDashboard, LoaderCircle, Settings, Ticket, Trophy, Menu, ScrollText, Users, X, type LucideIcon } from 'lucide-react';
 import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
 import type { Dict, Lang } from '@/i18n';
 import type { Permission } from '@/lib/api/types';
-import { signOut } from '@/server/actions';
 
-import { LanguageSwitch } from './LanguageSwitch';
-import { ThemeSwitch } from './ThemeSwitch';
+import { AccountMenu } from './AccountMenu';
 import type { Theme } from '@/lib/theme';
 
 /** Every screen of the panel, in menu order, with the permission that opens it. */
@@ -85,29 +83,9 @@ export function Nav({ brand, member, lang, d, groups, theme, themeNames }: { bra
           ))}
     </nav>
   );
-  const footer = (
-    <div className="grid gap-3 border-t border-hairline pt-4">
-      <div className="flex items-center justify-between gap-2 px-3">
-        {member ? (
-          <div className="min-w-0">
-            <p className="truncate">{member.name}</p>
-            <p className="text-sm text-faint">{member.role}</p>
-          </div>
-        ) : (
-          <div aria-hidden="true" className="grid flex-1 gap-1.5">
-            <span className="shimmer h-4 w-28 rounded" />
-            <span className="shimmer h-3 w-16 rounded" />
-          </div>
-        )}
-        <LanguageSwitch lang={lang} label={d.language} />
-        <ThemeSwitch theme={theme} label={themeNames.label} names={themeNames} />
-      </div>
-      <form action={signOut}>
-        <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-muted transition-colors hover:bg-surface hover:text-text">
-          <LogOut aria-hidden="true" size={18} strokeWidth={2} />
-          {d.signOut}
-        </button>
-      </form>
+  const account = (inline: boolean) => (
+    <div className="border-t border-hairline pt-3">
+      <AccountMenu member={member} lang={lang} theme={theme} d={d} themeNames={themeNames} inline={inline} />
     </div>
   );
 
@@ -118,7 +96,7 @@ export function Nav({ brand, member, lang, d, groups, theme, themeNames }: { bra
           <div className="px-3 pt-2 font-medium">{brand}</div>
           {links}
         </div>
-        {footer}
+        {account(false)}
       </aside>
 
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-hairline bg-ground px-4 lg:hidden">
@@ -131,7 +109,7 @@ export function Nav({ brand, member, lang, d, groups, theme, themeNames }: { bra
       {open ? (
         <div id="menu" className="fixed inset-x-0 top-14 bottom-0 z-10 grid content-between overflow-y-auto bg-ground p-4 lg:hidden">
           {links}
-          {footer}
+          {account(true)}
         </div>
       ) : null}
     </>
