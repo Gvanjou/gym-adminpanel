@@ -83,6 +83,13 @@ export const en = {
     detail: { status: 'Status', appVersion: 'App version', platform: 'Phone', fatal: 'Restart' },
   },
   signIn: {
+    google: 'Continue with Google',
+    returning: 'Signing you in…',
+    expired: 'The sign-in took too long. Please try again.',
+    failed: "We couldn't sign you in. Please try again.",
+    cancelled: 'Sign-in cancelled',
+    notInvited: "{email} isn't on the staff list. Ask an owner to invite this email.",
+    notInvitedRelay: 'This is a hidden Apple email. Sign in with Google, or with Apple using Share My Email.',
     title: 'Sign in',
     lead: 'Staff only. We email you a one-time code.',
     email: 'Email',

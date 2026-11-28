@@ -8,14 +8,19 @@ import { SignInForm } from '@/features/SignInForm';
 import { fill } from '@/i18n';
 import { getI18n } from '@/server/lang';
 import { readSession } from '@/server/session';
+import { NOT_INVITED_COOKIE, parseNotInvited, signInNotice } from '@/server/oauth';
+import { GoogleSignIn } from '@/features/GoogleSignIn';
+import { cookies } from 'next/headers';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getI18n()).d.signIn.title };
 }
 
 /** The panel's only public page. `ended`: a session ran out or was ended, and the visitor was sent here. */
-export default async function SignIn({ searchParams }: { searchParams: Promise<{ ended?: string }> }) {
-  const { ended } = await searchParams;
+export default async function SignIn({ searchParams }: { searchParams: Promise<{ ended?: string; auth?: string }> }) {
+  const { ended, auth } = await searchParams;
+  const notice = signInNotice(auth);
+  const notInvited = notice === 'not_invited' ? parseNotInvited((await cookies()).get(NOT_INVITED_COOKIE)?.value) : null;
   // A visitor who still holds a session goes straight in; the panel checks it for real.
   if (!ended && (await readSession())) redirect('/');
   const { lang, d } = await getI18n();
@@ -26,6 +31,8 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
         <LanguageSwitch lang={lang} label={d.nav.language} />
       </div>
       {ended ? <Notice>{d.signIn.ended}</Notice> : null}
+      {/* Google first (plan/54 G4); the email code stays until the Tester passes the new flow (§8 D4). */}
+      <GoogleSignIn d={d} notice={notice} notInvited={notInvited} />
       <SignInForm d={d} />
     </main>
   );
