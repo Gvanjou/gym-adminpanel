@@ -9,7 +9,7 @@ import type { Dict, Lang } from '@/i18n';
 import type { Permission } from '@/lib/api/types';
 
 import { AccountMenu } from './AccountMenu';
-import type { Theme } from '@/lib/theme';
+import { ThemeToggle } from './ThemeToggle';
 
 /** Every screen of the panel, in menu order, with the permission that opens it. */
 type Group = 'business' | 'content' | 'community' | 'team';
@@ -43,7 +43,7 @@ export type Member = { name: string; role: string; permissions: Permission[] };
  * the member's role opens; the api refuses the rest whatever the menu shows. While the member is still
  * being read (`member` null) the column is drawn with placeholders, so the page beside it never waits.
  */
-export function Nav({ brand, member, lang, d, groups, theme, themeNames }: { brand: string; member: Member | null; lang: Lang; d: Dict['nav']; groups: Dict['ops']['groups']; theme: Theme; themeNames: Dict['theme'] }) {
+export function Nav({ brand, member, lang, d, groups, themeNames }: { brand: string; member: Member | null; lang: Lang; d: Dict['nav']; groups: Dict['ops']['groups']; themeNames: Dict['theme'] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const items = member ? ITEMS.filter((i) => member.permissions.includes(i.needs)) : [];
@@ -85,7 +85,7 @@ export function Nav({ brand, member, lang, d, groups, theme, themeNames }: { bra
   );
   const account = (inline: boolean) => (
     <div className="border-t border-hairline pt-3">
-      <AccountMenu member={member} lang={lang} theme={theme} d={d} themeNames={themeNames} inline={inline} />
+      <AccountMenu member={member} lang={lang} d={d} inline={inline} />
     </div>
   );
 
@@ -101,10 +101,13 @@ export function Nav({ brand, member, lang, d, groups, theme, themeNames }: { bra
 
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-hairline bg-ground px-4 lg:hidden">
         <div className="font-medium">{brand}</div>
-        <button type="button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)} className="-mr-2 inline-flex size-11 items-center justify-center rounded-xl text-muted hover:text-text">
-          {open ? <X aria-hidden="true" size={22} /> : <Menu aria-hidden="true" size={22} />}
-          <span className="sr-only">{open ? d.closeMenu : d.menu}</span>
-        </button>
+        <div className="-mr-2 flex items-center gap-1">
+          <ThemeToggle names={themeNames} bare />
+          <button type="button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)} className="inline-flex size-11 items-center justify-center rounded-xl text-muted hover:text-text">
+            {open ? <X aria-hidden="true" size={22} /> : <Menu aria-hidden="true" size={22} />}
+            <span className="sr-only">{open ? d.closeMenu : d.menu}</span>
+          </button>
+        </div>
       </header>
       {open ? (
         <div id="menu" className="fixed inset-x-0 top-14 bottom-0 z-10 grid content-between overflow-y-auto bg-ground p-4 lg:hidden">

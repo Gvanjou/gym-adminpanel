@@ -4,12 +4,10 @@ import { ChevronDown, ChevronsUpDown, ChevronUp, LogOut } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { Dict, Lang } from '@/i18n';
-import type { Theme } from '@/lib/theme';
 import { signOut } from '@/server/actions';
 
 import { LanguageSwitch } from './LanguageSwitch';
 import type { Member } from './Nav';
-import { ThemeSwitch } from './ThemeSwitch';
 
 /** Up to two initials from the member's name, for the disc. */
 const initials = (name: string) =>
@@ -21,18 +19,18 @@ const initials = (name: string) =>
     .join('');
 
 /**
- * The account row and its menu (spec 23): the member, and inside the menu the language, the theme and sign-out, out of
- * the sidebar's way. Desktop: a menu above the row. Phone (`inline`): the same blocks expand under the row in the drawer.
- * Changing the language or the theme keeps it open (the forms re-render the page; this state stays), so the change shows.
+ * The account row and its menu (spec 23): the member, and inside the menu the language and sign-out, out of the
+ * sidebar's way (the theme has its own corner button, ThemeToggle). Desktop: a menu above the row. Phone (`inline`): the same blocks expand under the row in the drawer.
+ * Changing the language keeps it open (the forms re-render the page; this state stays), so the change shows.
  */
-export function AccountMenu({ member, lang, theme, d, themeNames, inline }: { member: Member | null; lang: Lang; theme: Theme; d: Dict['nav']; themeNames: Dict['theme']; inline?: boolean }) {
+export function AccountMenu({ member, lang, d, inline }: { member: Member | null; lang: Lang; d: Dict['nav']; inline?: boolean }) {
   const [open, setOpen] = useState(false);
   const row = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    // Focus starts on the selected language, so Tab runs Language → Theme → Sign out.
+    // Focus starts on the selected language, so Tab runs Language → Sign out.
     box.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
@@ -71,10 +69,6 @@ export function AccountMenu({ member, lang, theme, d, themeNames, inline }: { me
       <div className="grid gap-1.5">
         {label(d.language)}
         <LanguageSwitch lang={lang} label={d.language} wide />
-      </div>
-      <div className="grid gap-1.5">
-        {label(themeNames.label)}
-        <ThemeSwitch theme={theme} label={themeNames.label} names={themeNames} wide />
       </div>
       <div className="h-px bg-hairline" />
       <form action={signOut}>

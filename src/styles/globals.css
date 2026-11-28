@@ -215,6 +215,38 @@ select {
     background-color 150ms;
 }
 /* The chevron's grey follows the theme (an image can't read a variable). */
+.theme-to-light {
+  display: inline-flex;
+}
+/* The icon that comes in after a flip (spec 23): a 150 ms fade with a quarter turn; none with reduced motion (the block at the end). */
+.theme-to-light svg,
+.theme-to-dark svg {
+  animation: theme-in 150ms ease-out;
+}
+@keyframes theme-in {
+  from {
+    opacity: 0;
+    rotate: -90deg;
+  }
+}
+.theme-to-dark {
+  display: none;
+}
+/* The switch offers the other theme: light on screen, so the moon (ThemeToggle). */
+:root[data-theme="light"] .theme-to-light {
+  display: none;
+}
+:root[data-theme="light"] .theme-to-dark {
+  display: inline-flex;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .theme-to-light {
+    display: none;
+  }
+  :root:not([data-theme="dark"]) .theme-to-dark {
+    display: inline-flex;
+  }
+}
 :root[data-theme="light"] select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234a515b' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }

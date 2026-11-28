@@ -20,7 +20,8 @@ export type SignInNotice = 'cancelled' | 'expired' | 'failed' | 'not_invited';
 export const SIGN_IN_NOTICES: readonly SignInNotice[] = ['cancelled', 'expired', 'failed', 'not_invited'];
 export const signInNotice = (v: unknown): SignInNotice | null => ((SIGN_IN_NOTICES as readonly unknown[]).includes(v) ? (v as SignInNotice) : null);
 
-export const apiStart = (another: boolean): string => `${apiBase()}/v1/auth/oauth/start?provider=google&client=admin${another ? '&another=1' : ''}`;
+export const apiStart = (provider: 'google' | 'apple', another: boolean): string =>
+  `${apiBase()}/v1/auth/oauth/start?provider=${provider}&client=admin${another ? '&another=1' : ''}`;
 
 export function parseNotInvited(raw: string | undefined): { email: string; relay: boolean } | null {
   try {

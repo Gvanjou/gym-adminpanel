@@ -2,7 +2,7 @@
 export const en = {
   brand: '{brand} admin',
   nav: { logs: 'Logs', settings: 'Settings', promos: 'Promo codes', boards: 'Leaderboards', push: 'Notifications', system: 'System', analytics: 'Analytics', sections: 'Sections', dashboard: 'Dashboard', customers: 'Customers', payments: 'Payments', exercises: 'Exercises', media: 'Videos', content: 'Other text', staff: 'Staff', activity: 'Activity log', signOut: 'Sign out', menu: 'Menu', closeMenu: 'Close menu', language: 'Language', account: 'Account and settings' },
-  theme: { label: 'Theme', system: 'System', light: 'Light', dark: 'Dark' },
+  theme: { label: 'Theme', system: 'System', light: 'Light', dark: 'Dark', toLight: 'Switch to light theme', toDark: 'Switch to dark theme' },
   role: { owner: 'Owner', admin: 'Admin', content: 'Content editor', support: 'Support', viewer: 'Viewer' },
   roleHint: {
     owner: 'Everything, including staff and settings',
@@ -85,6 +85,8 @@ export const en = {
   },
   signIn: {
     google: 'Continue with Google',
+    apple: 'Continue with Apple',
+    appleNote: 'Using Apple? When it asks, choose Share My Email. A hidden email can\'t be matched to the staff list.',
     returning: 'Signing you in…',
     expired: 'The sign-in took too long. Please try again.',
     failed: "We couldn't sign you in. Please try again.",

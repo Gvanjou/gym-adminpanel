@@ -4,7 +4,7 @@ import type { Dict } from './en';
 export const ka: Dict = {
   brand: '{brand} ადმინი',
   nav: { logs: 'ლოგები', settings: 'პარამეტრები', promos: 'პრომოკოდები', boards: 'რეიტინგები', push: 'შეტყობინებები', system: 'სისტემა', analytics: 'ანალიტიკა', sections: 'განყოფილებები', dashboard: 'მთავარი', customers: 'მომხმარებლები', payments: 'გადახდები', exercises: 'სავარჯიშოები', media: 'ვიდეოები', content: 'სხვა ტექსტები', staff: 'თანამშრომლები', activity: 'ჟურნალი', signOut: 'გასვლა', menu: 'მენიუ', closeMenu: 'მენიუს დახურვა', language: 'ენა', account: 'ანგარიში და პარამეტრები' },
-  theme: { label: 'თემა', system: 'სისტემური', light: 'ღია', dark: 'მუქი' },
+  theme: { label: 'თემა', system: 'სისტემური', light: 'ღია', dark: 'მუქი', toLight: 'ღია თემაზე გადართვა', toDark: 'მუქ თემაზე გადართვა' },
   role: { owner: 'მფლობელი', admin: 'ადმინისტრატორი', content: 'კონტენტის რედაქტორი', support: 'მხარდაჭერა', viewer: 'დამკვირვებელი' },
   roleHint: {
     owner: 'ყველაფერი, თანამშრომლებისა და პარამეტრების ჩათვლით',
@@ -87,6 +87,8 @@ export const ka: Dict = {
   },
   signIn: {
     google: 'Google‑ით გაგრძელება',
+    apple: 'Apple‑ით გაგრძელება',
+    appleNote: 'Apple‑ით შედიხარ? როცა გკითხავს, აირჩიე „Share My Email“. დამალულ ელფოსტას თანამშრომლების სიაში ვერ ვიპოვით.',
     returning: 'შესვლა მიმდინარეობს…',
     expired: 'შესვლას ძალიან დიდი დრო დასჭირდა. სცადე ხელახლა.',
     failed: 'შესვლა ვერ მოხერხდა. სცადე ხელახლა.',

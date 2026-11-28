@@ -23,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SignIn({ searchParams }: { searchParams: Promise<{ ended?: string; auth?: string }> }) {
   const { ended, auth } = await searchParams;
   const notice = signInNotice(auth);
+  const signIn = await enabledSignIn();
   const notInvited = notice === 'not_invited' ? parseNotInvited((await cookies()).get(NOT_INVITED_COOKIE)?.value) : null;
   // A visitor who still holds a session goes straight in; the panel checks it for real.
   if (!ended && (await readSession())) redirect('/');
@@ -38,7 +39,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
       </div>
       {ended ? <Notice>{d.signIn.ended}</Notice> : null}
       {/* Google first (plan/54 G4); the email code stays until the Tester passes the new flow (§8 D4). */}
-      <SignInForm d={d} providers={(await enabledSignIn()).google ? <GoogleSignIn d={d} notice={notice} notInvited={notInvited} /> : null} />
+      <SignInForm d={d} providers={signIn.google || signIn.apple ? <GoogleSignIn d={d} providers={signIn} notice={notice} notInvited={notInvited} /> : null} />
     </main>
   );
 }
