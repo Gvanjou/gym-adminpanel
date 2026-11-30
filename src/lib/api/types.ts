@@ -996,6 +996,7 @@ export const APP_SETTINGS: readonly SettingSpec[] = [
   { name: 'AI_CENTS_OPEN', group: 'coach', kind: 'int', fallback: '100', min: 0, max: 10000 },
   { name: 'AI_DAILY_STOP_CENTS', group: 'coach', kind: 'int', fallback: '2000', min: 0, max: 1000000 },
   { name: 'COACH_TESTERS', group: 'coach', kind: 'emails', fallback: '' },
+  { name: 'COACH_SOURCES_ENABLED', group: 'coach', kind: 'bool', fallback: 'false' },
 ];
 export const APP_SETTING_NAMES: ReadonlySet<string> = new Set(APP_SETTINGS.map((s) => s.name));
 

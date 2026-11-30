@@ -729,6 +729,7 @@ export const en = {
         AI_CENTS_OPEN: { label: 'Paywall off: AI a month, cents', hint: 'For everyone signed in while the paywall is off.' },
         AI_DAILY_STOP_CENTS: { label: 'Daily spending stop, cents', hint: 'When all AI use today reaches this, the coach rests for everyone until 00:00.' },
         COACH_TESTERS: { label: 'Coach tester emails', hint: 'While set, only these accounts can use the coach. Use it while the model key is a free test key.' },
+        COACH_SOURCES_ENABLED: { label: 'Answers with sources', hint: 'General questions on nutrition, supplements and training are answered from trusted health sites, with the sources shown. About 1 cent each; a member gets 5 a day. Off: the usual answers.' },
       },
     },
     promos: {

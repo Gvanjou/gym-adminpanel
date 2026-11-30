@@ -1,6 +1,7 @@
 import {
   AppWindow,
   BellRing,
+  BookOpenCheck,
   CalendarClock,
   Clapperboard,
   CreditCard,
@@ -49,4 +50,5 @@ export const SETTING_ICONS: Record<string, LucideIcon> = {
   AI_CENTS_OPEN: Wallet,
   AI_DAILY_STOP_CENTS: OctagonPause,
   COACH_TESTERS: FlaskConical,
+  COACH_SOURCES_ENABLED: BookOpenCheck,
 };
