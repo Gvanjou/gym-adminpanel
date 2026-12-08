@@ -42,6 +42,7 @@ export const SETTING_ICONS: Record<string, LucideIcon> = {
   TERMS_VERSION: FileText,
   SUPPORT_EMAIL: LifeBuoy,
   FLITT_TEST_EMAILS: FlaskConical,
+  TEST_PURCHASE_TESTERS: FlaskConical,
   COACH_ENABLED: MessageCircle,
   AI_CENTS_MONTHLY: Wallet,
   AI_CENTS_HALF_YEAR: Wallet,
@@ -49,6 +50,8 @@ export const SETTING_ICONS: Record<string, LucideIcon> = {
   AI_CENTS_TRIAL: Wallet,
   AI_CENTS_OPEN: Wallet,
   AI_DAILY_STOP_CENTS: OctagonPause,
+  AI_DAILY_STOP_NEW_CENTS: OctagonPause,
+  AI_NEW_ACCOUNT_DAYS: OctagonPause,
   COACH_TESTERS: FlaskConical,
   COACH_SOURCES_ENABLED: BookOpenCheck,
 };

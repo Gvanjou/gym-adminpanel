@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
 
 import { BRAND_NAME } from '@/config';
+import { AiBudgetBanner } from '@/features/AiBudgetBanner';
 import { Nav } from '@/features/Nav';
 import { ThemeToggle } from '@/features/ThemeToggle';
 import { fill, type Dict, type Lang } from '@/i18n';
@@ -32,7 +33,12 @@ export default async function PanelLayout({ children }: { children: ReactNode })
       </div>
       <main id="main" className="lg:pl-64">
         {/* Each block of a page rises in after the one above it (globals.css, .stagger). */}
-        <div className="stagger mx-auto grid w-full max-w-6xl gap-8 px-4 py-6 sm:px-8 lg:pt-[72px] lg:pb-10">{children}</div>
+        <div className="stagger mx-auto grid w-full max-w-6xl gap-8 px-4 py-6 sm:px-8 lg:pt-[72px] lg:pb-10">
+          <Suspense fallback={null}>
+            <AiBudgetBanner lang={lang} d={d} />
+          </Suspense>
+          {children}
+        </div>
       </main>
     </>
   );

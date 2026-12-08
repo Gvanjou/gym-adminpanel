@@ -196,7 +196,10 @@ async function Body({ id, lang, d }: { id: string; lang: Lang; d: Dict }) {
               return (
                 <tr key={p.id}>
                   <td>
-                    <p>{d.source[p.source]}</p>
+                    <p className="flex flex-wrap items-center gap-2">
+                      {d.source[p.source]}
+                      {p.source === 'test' ? <Badge>{t.testMode}</Badge> : null}
+                    </p>
                     {p.note ? <p className="text-sm text-faint">{p.note}</p> : null}
                   </td>
                   <td className="text-muted">{d.plan[p.plan]}</td>
@@ -206,7 +209,7 @@ async function Body({ id, lang, d }: { id: string; lang: Lang; d: Dict }) {
                     <Status tone={state === 'stateLive' ? 'iris' : state === 'stateRevoked' ? 'warn' : 'neutral'}>{t[state]}</Status>
                     {running && p.willRenew ? <span className="ml-2 text-sm text-faint">{t.renews}</span> : null}
                   </td>
-                  {manage ? <td className="text-right">{running && p.source === 'manual' ? <EndPro userId={c.id} entitlementId={p.id} d={d} /> : null}</td> : null}
+                  {manage ? <td className="text-right">{running && (p.source === 'manual' || p.source === 'test') ? <EndPro userId={c.id} entitlementId={p.id} d={d} /> : null}</td> : null}
                 </tr>
               );
             })}

@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, BellRing, Bug, ChartPie, Contact, CreditCard, Dumbbell, LayoutDashboard, LoaderCircle, Settings, Ticket, Trophy, Menu, ScrollText, Users, X, type LucideIcon } from 'lucide-react';
+import { Activity, BellRing, Bug, ChartPie, Contact, CreditCard, Dumbbell, LayoutDashboard, LoaderCircle, MessageSquareText, Settings, Ticket, Trophy, Menu, ScrollText, Users, X, type LucideIcon } from 'lucide-react';
 import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
@@ -26,6 +26,7 @@ const ITEMS: { href: string; label: keyof Dict['nav']; icon: LucideIcon; needs: 
   { href: '/staff', label: 'staff', icon: Users, needs: 'staff.view', group: 'team' },
   { href: '/activity', label: 'activity', icon: ScrollText, needs: 'audit.view', group: 'team' },
   { href: '/settings', label: 'settings', icon: Settings, needs: 'settings.manage', group: 'team' },
+  { href: '/coach-instructions', label: 'coach', icon: MessageSquareText, needs: 'coach.instructions', group: 'team' },
   { href: '/system', label: 'system', icon: Activity, needs: 'system.view', group: 'team' },
   { href: '/logs', label: 'logs', icon: Bug, needs: 'system.view', group: 'team' },
 ];

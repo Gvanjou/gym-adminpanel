@@ -7,13 +7,16 @@ import { toast } from 'sonner';
 
 import { Button, Notice, SelectField, TextAreaField, TextField } from '@/components/ui';
 import { fill, type Dict } from '@/i18n';
-import { LICENSE_STATUSES, LIMITATIONS, TEXT_LIMITS, TEXT_LOCALES, type GalleryFile, type GallerySaveItem, type LicenseStatus, type MediaContentType, type MediaType, type TextProblem } from '@/lib/api/types';
+import { LICENSE_STATUSES, LIMITATIONS, MEDIA_PERSONS, TEXT_LIMITS, TEXT_LOCALES, type GalleryFile, type GallerySaveItem, type LicenseStatus, type MediaContentType, type MediaPerson, type MediaType, type TextProblem } from '@/lib/api/types';
 import { type EditKind, type EditorData, type EditorResult, type EditTab } from '@/lib/editor';
 import { countLines } from '@/lib/exerciseForm';
 import { problemText } from '@/lib/form';
+import { fitChanges } from '@/lib/cardFit';
 import { move, probeFile, putFile, type LocalProblem } from '@/lib/media';
 import { planProblemText, ratioRange, SOURCE_LENGTH, trainingToForm } from '@/lib/trainingForm';
 import { galleryUploadLink, openEditor, saveEditor } from '@/server/editor';
+
+import { CardFitBlock, type FitValue } from './CardFit';
 
 /*
  * One window to edit an item: its name and description in three languages, its videos and photos in
@@ -74,7 +77,8 @@ export function EditName({ kind, id, children }: Target & { children: ReactNode 
 // ───────────────────────────── the window ─────────────────────────────
 
 type Tile =
-  | { key: string; old: true; file: GalleryFile; removed?: boolean }
+  // `fit` and `person`: the Today card fit and the video's man or woman as edited here; the stored ones are on `file`.
+  | { key: string; old: true; file: GalleryFile; removed?: boolean; fit?: FitValue; person?: MediaPerson }
   | {
       key: string;
       old: false;
@@ -87,6 +91,8 @@ type Tile =
       facts?: { width: number; height: number; durationMs?: number };
       path?: string;
       poster?: string;
+      fit?: FitValue;
+      person?: MediaPerson;
     };
 
 const tileKey = () => crypto.randomUUID();
@@ -133,7 +139,11 @@ function EditDialog({ target, onClose, d }: { target: Target; onClose: () => voi
   const textChanged = data !== null && Object.keys({ ...data.text, ...text }).some((k) => (data.text[k] ?? '') !== (text[k] ?? ''));
   const initialIds = (data?.gallery?.files ?? []).map((f) => f.id).join();
   const keptIds = shown.filter((x) => x.old).map((x) => (x as { file: GalleryFile }).file.id).join();
-  const mediaChanged = data?.gallery != null && (keptIds !== initialIds || fresh.some((x) => x.state === 'ready'));
+  const storedFit = (f: GalleryFile): FitValue => ({ focusX: f.focusX, cardFit: f.cardFit });
+  const fitEdits = (x: Extract<Tile, { old: true }>) => (x.fit ? fitChanges(storedFit(x.file), x.fit) : {});
+  const personEdit = (x: Extract<Tile, { old: true }>) => (x.person && x.person !== x.file.person ? { person: x.person } : {});
+  const fitChanged = shown.some((x) => x.old && (Object.keys(fitEdits(x)).length > 0 || 'person' in personEdit(x)));
+  const mediaChanged = data?.gallery != null && (keptIds !== initialIds || fitChanged || fresh.some((x) => x.state === 'ready'));
   const trainingStart = data?.training ? trainingToForm(data.training.current) : {};
   const trainingChanged = data?.training != null && Object.keys({ ...trainingStart, ...training }).some((k) => k !== 'source' && (trainingStart[k] ?? '') !== (training[k] ?? ''));
   const dirty = textChanged || mediaChanged || trainingChanged;
@@ -172,10 +182,13 @@ function EditDialog({ target, onClose, d }: { target: Target; onClose: () => voi
     if (!data) return;
     if (busy) return setResult({ ok: false, tab: 'media', message: t.waitUploads });
     if (fresh.some((x) => x.state === 'ready') && note.trim().length < 3) return setResult({ ok: false, tab: 'media', message: t.media.needNote });
+    // The app plays the member's own version by it, so every new video says who is in it.
+    if (fresh.some((x) => x.state === 'ready' && x.type === 'video' && !x.person)) return setResult({ ok: false, tab: 'media', message: t.media.needPerson });
     const items: GallerySaveItem[] = shown.flatMap((x): GallerySaveItem[] => {
-      if (x.old) return [{ id: x.file.id }];
+      if (x.old) return [{ id: x.file.id, ...fitEdits(x), ...personEdit(x) }];
       if (x.state !== 'ready' || !x.path || !x.facts || !x.type) return [];
-      return [{ type: x.type, path: x.path, poster: x.poster, width: x.facts.width, height: x.facts.height, durationMs: x.facts.durationMs, licenseStatus: license, licenseNote: note.trim() }];
+      const fit = x.type === 'video' && x.fit ? { ...(x.fit.focusX !== null ? { focusX: x.fit.focusX } : null), ...(x.fit.cardFit !== null ? { cardFit: x.fit.cardFit } : null) } : null;
+      return [{ type: x.type, path: x.path, poster: x.poster, width: x.facts.width, height: x.facts.height, durationMs: x.facts.durationMs, licenseStatus: license, licenseNote: note.trim(), ...fit, ...(x.type === 'video' && x.person ? { person: x.person } : null) }];
     });
     startSaving(async () => {
       const r = await saveEditor({
@@ -276,6 +289,8 @@ function EditDialog({ target, onClose, d }: { target: Target; onClose: () => voi
                   onMove={(key, by) => setTiles((list) => move(list, list.findIndex((x) => x.key === key), by))}
                   onRemove={(key) => setTiles((list) => list.flatMap((x) => (x.key !== key ? [x] : x.old ? [{ ...x, removed: true }] : [])))}
                   onUndo={(key) => setTiles((list) => list.map((x) => (x.key === key && x.old ? { ...x, removed: false } : x)))}
+                  onFit={(key, fit) => setTiles((list) => list.map((x) => (x.key === key ? { ...x, fit } : x)))}
+                  onPerson={(key, person) => setTiles((list) => list.map((x) => (x.key === key ? { ...x, person } : x)))}
                   license={license}
                   onLicense={setLicense}
                   note={note}
@@ -393,6 +408,8 @@ function MediaTab(props: {
   onMove: (key: string, by: -1 | 1) => void;
   onRemove: (key: string) => void;
   onUndo: (key: string) => void;
+  onFit: (key: string, fit: FitValue) => void;
+  onPerson: (key: string, person: MediaPerson) => void;
   license: LicenseStatus;
   onLicense: (v: LicenseStatus) => void;
   note: string;
@@ -465,6 +482,7 @@ function MediaTab(props: {
                     {x.old ? x.file.licenseNote : x.name}
                   </p>
                   {failed && x.problem ? <p className="text-danger">{t.problem[x.problem as keyof typeof t.problem] ?? t.problem.failed}</p> : null}
+                  {type === 'video' && !failed ? <PersonChoice value={x.person ?? (x.old ? x.file.person : null)} canEdit={canEdit} onChange={(p) => props.onPerson(x.key, p)} d={t.person} /> : null}
                   {canEdit ? (
                     <div className="flex items-center gap-1 pt-1">
                       <button type="button" className={control} disabled={i === 0 || failed} onClick={() => props.onMove(x.key, -1)}>
@@ -482,6 +500,18 @@ function MediaTab(props: {
                     </div>
                   ) : null}
                 </div>
+                {type === 'video' && !failed ? (
+                  <CardFitBlock
+                    src={src}
+                    width={x.old ? x.file.width : (x.facts?.width ?? 0)}
+                    height={x.old ? x.file.height : (x.facts?.height ?? 0)}
+                    value={x.fit ?? (x.old ? { focusX: x.file.focusX, cardFit: x.file.cardFit } : { focusX: null, cardFit: null })}
+                    onChange={(fit) => props.onFit(x.key, fit)}
+                    canEdit={canEdit}
+                    cover={i === 0}
+                    d={t.fit}
+                  />
+                ) : null}
               </li>
             );
           })}
@@ -515,6 +545,26 @@ function MediaTab(props: {
           <TextField label={t.licenseNote} hint={t.licenseNoteHint} value={props.note} onChange={(e) => props.onNote(e.target.value)} maxLength={300} autoComplete="off" />
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** Who a video shows (plan/65 §7): the app plays the member's own version, else the other. Required on a new video. */
+function PersonChoice({ value, canEdit, onChange, d }: { value: MediaPerson | null; canEdit: boolean; onChange: (p: MediaPerson) => void; d: Dict['edit']['media']['person'] }) {
+  if (!canEdit) return value ? <p className="text-muted">{d[value]}</p> : null;
+  return (
+    <div role="radiogroup" aria-label={d.label} className="flex gap-1 pt-1">
+      {MEDIA_PERSONS.map((p) => (
+        <button
+          key={p}
+          type="button"
+          role="radio"
+          aria-checked={value === p}
+          onClick={() => onChange(p)}
+          className={`min-h-8 flex-1 rounded-lg px-2 text-sm transition-colors ${value === p ? 'bg-iris-deep text-white' : 'bg-ground/80 text-muted hover:bg-elevated hover:text-text'}`}>
+          {d[p]}
+        </button>
+      ))}
     </div>
   );
 }

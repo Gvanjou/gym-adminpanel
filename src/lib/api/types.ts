@@ -28,13 +28,14 @@ export type Permission =
   | 'training.edit' // an exercise's level, injury tags and start ratios (owner only)
   | 'finance.manage' // the Analytics settings: tax status, VAT, fees, App Store prices (owner only)
   | 'settings.manage' // the app's switches and values (owner only)
+  | 'coach.instructions' // the founder's coach instructions (owner only; Legal 16 §5)
   | 'promo.manage' // promo codes: make, switch off, see who used them
   | 'community.manage' // leaderboards: held results, participants
   | 'system.view'; // background jobs and failed payment notifications
 
 /** Roles are fixed sets (plan/44 D4). Later phases add their permissions here. */
 export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
-  owner: ['dashboard.usage', 'dashboard.money', 'staff.view', 'staff.manage', 'audit.view', 'content.view', 'content.edit', 'customers.view', 'customers.manage', 'customers.admin', 'payments.view', 'training.edit', 'finance.manage', 'settings.manage', 'promo.manage', 'community.manage', 'system.view'],
+  owner: ['dashboard.usage', 'dashboard.money', 'staff.view', 'staff.manage', 'audit.view', 'content.view', 'content.edit', 'customers.view', 'customers.manage', 'customers.admin', 'payments.view', 'training.edit', 'finance.manage', 'settings.manage', 'coach.instructions', 'promo.manage', 'community.manage', 'system.view'],
   admin: ['dashboard.usage', 'dashboard.money', 'staff.view', 'audit.view', 'content.view', 'content.edit', 'customers.view', 'customers.manage', 'customers.admin', 'payments.view', 'promo.manage', 'community.manage', 'system.view'],
   content: ['dashboard.usage', 'content.view', 'content.edit'],
   support: ['dashboard.usage', 'customers.view', 'customers.manage', 'payments.view', 'promo.manage', 'community.manage'],
@@ -89,7 +90,24 @@ export interface AdminMe {
   /** ok: this session may work. setup: the role needs an authenticator app and none is set up. code: the app's code is due. */
   mfa: MfaState;
   mfaEnrolled: boolean;
+  /**
+   * The newest change to an AI budget value in the last 7 days (plan/62 §12, the AI budget threat model): the panel
+   * shows it as a banner to staff who can read the audit log. Null when there was none.
+   */
+  aiBudgetChange?: AiBudgetChange | null;
 }
+
+/** One change to an AI budget setting, from its `ai.budget.set` audit row. */
+export interface AiBudgetChange {
+  at: string;
+  by: string;
+  name: string;
+  before: string | null;
+  after: string | null;
+}
+
+/** The settings that bound AI spend: the plans' cents, the daily stop and the new-account pool (plan/62 §12). */
+export const AI_BUDGET_SETTINGS = ['AI_CENTS_MONTHLY', 'AI_CENTS_HALF_YEAR', 'AI_CENTS_YEARLY', 'AI_CENTS_TRIAL', 'AI_CENTS_OPEN', 'AI_DAILY_STOP_CENTS', 'AI_DAILY_STOP_NEW_CENTS', 'AI_NEW_ACCOUNT_DAYS'] as const;
 export type MfaState = 'ok' | 'setup' | 'code';
 /**
  * Roles that must use an authenticator app (plan/44 D3); the others may. Every role: an editor publishes
@@ -157,7 +175,8 @@ export interface AdminDashboard {
   /** The last 30 days in Tbilisi time, oldest first, today included; a day with nothing has zeros. */
   days: DashboardDay[];
   money?: {
-    pro: { members: number; monthly: number; halfYear: number; yearly: number; given: number };
+    /** Members and plans leave out test purchases; `test` counts accounts with a live one apart. */
+    pro: { members: number; monthly: number; halfYear: number; yearly: number; given: number; test: number };
     /** `months`: the last 12 Tbilisi months, oldest first, live orders only (paid minus refunded is the income). */
     income: { monthMinor: number; monthOrders: number; testMonthMinor: number; months: { month: string; paidMinor: number; refundedMinor: number; payments: number }[] };
     subscriptions: { renewing: number; canceled: number; due7d: number; failing: number; test: number };
@@ -496,7 +515,8 @@ export interface MediaLibraryResponse extends MediaListResponse {
 export type CustomerFilter = 'all' | 'pro' | 'free' | 'renewing' | 'failing' | 'no_profile';
 export const CUSTOMER_FILTERS: readonly CustomerFilter[] = ['all', 'pro', 'free', 'renewing', 'failing', 'no_profile'];
 export type ProPlanName = 'monthly' | 'half_year' | 'yearly';
-export type ProSourceName = 'apple' | 'web' | 'manual' | 'promo';
+/** 'test': a test purchase from the app (no payment); never counted as a member or a sale, and staff can end it. */
+export type ProSourceName = 'apple' | 'web' | 'manual' | 'promo' | 'test';
 /** Plans an account's Pro period can have: a promo code's may be lifetime (endsAt 9999-12-31). */
 export type AccountProPlanName = ProPlanName | 'lifetime';
 
@@ -852,6 +872,27 @@ export interface GalleryFile {
   licenseNote: string;
   uploadedBy: string;
   createdAt: string;
+  /** How Today's tall card crops a video (spec 47b.3); null on a photo, or centred when unset. */
+  focusX: number | null;
+  cardFit: CardFit | null;
+  /** Who a video shows (plan/65 §7); null on a photo, and on a video from before the choice. */
+  person: MediaPerson | null;
+}
+
+/** A video's man or woman version: the app plays the one matching the member, else the other (plan/65 §7). */
+export type MediaPerson = 'man' | 'woman';
+export const MEDIA_PERSONS: readonly MediaPerson[] = ['man', 'woman'];
+
+/** 'cover' crops to the tall card at focusX; 'wide' keeps the uncropped 16:9 card. */
+export type CardFit = 'cover' | 'wide';
+export const CARD_FITS: readonly CardFit[] = ['cover', 'wide'];
+
+/** A video's card fit as a save sends it: a missing key leaves the stored value, null clears it. */
+export interface GalleryFit {
+  focusX?: number | null; // 0 left … 1 right, stored to 0.01
+  cardFit?: CardFit | null;
+  /** Video only; required on a new video, and a kept one may change it. */
+  person?: MediaPerson;
 }
 
 /** GET /v1/admin/gallery?kind=&id= (content.view): one item's gallery, in order. */
@@ -873,7 +914,7 @@ export interface GalleryUploadResponse {
 }
 
 /** A file uploaded through those links, described for the save. */
-export interface NewGalleryFile {
+export interface NewGalleryFile extends GalleryFit {
   type: MediaType;
   path: string;
   poster?: string;
@@ -885,11 +926,11 @@ export interface NewGalleryFile {
 }
 
 /**
- * POST /v1/admin/gallery/save (content.edit) { kind, id, items: ({ id } | NewGalleryFile)[] }: the gallery
+ * POST /v1/admin/gallery/save (content.edit) { kind, id, items: ({ id, focusX?, cardFit?, person? } | NewGalleryFile)[] }: the gallery
  * becomes exactly `items`, in that order; a file left out is deleted. Every new file is checked in
  * storage first (400 invalid_media with details.problem and details.index). Answers AdminGallery.
  */
-export type GallerySaveItem = { id: string } | NewGalleryFile;
+export type GallerySaveItem = ({ id: string } & GalleryFit) | NewGalleryFile;
 
 // ───────────────────────────── analytics: money (founder, 25 Nov) ─────────────────────────────
 
@@ -971,6 +1012,8 @@ export interface SettingSpec {
 export const APP_SETTINGS: readonly SettingSpec[] = [
   { name: 'PAYWALL_ENABLED', group: 'switches', kind: 'bool', fallback: 'false' },
   { name: 'WEB_PAYMENTS_ENABLED', group: 'switches', kind: 'bool', fallback: 'false' },
+  { name: 'TEST_PURCHASES_ENABLED', group: 'switches', kind: 'bool', fallback: 'false' },
+  { name: 'TEST_PURCHASE_TESTERS', group: 'payments', kind: 'emails', fallback: '' },
   { name: 'ACCOUNTS_ENABLED', group: 'switches', kind: 'bool', fallback: 'true' },
   { name: 'PUSH_ENABLED', group: 'switches', kind: 'bool', fallback: 'true' },
   { name: 'LEADERBOARDS_ENABLED', group: 'switches', kind: 'bool', fallback: 'true' },
@@ -994,7 +1037,10 @@ export const APP_SETTINGS: readonly SettingSpec[] = [
   { name: 'AI_CENTS_YEARLY', group: 'coach', kind: 'int', fallback: '100', min: 0, max: 10000 },
   { name: 'AI_CENTS_TRIAL', group: 'coach', kind: 'int', fallback: '25', min: 0, max: 10000 },
   { name: 'AI_CENTS_OPEN', group: 'coach', kind: 'int', fallback: '100', min: 0, max: 10000 },
-  { name: 'AI_DAILY_STOP_CENTS', group: 'coach', kind: 'int', fallback: '2000', min: 0, max: 1000000 },
+  // max is settings.ts AI_STOP_CEILING_CENTS ($50): the panel can't set more.
+  { name: 'AI_DAILY_STOP_CENTS', group: 'coach', kind: 'int', fallback: '2000', min: 0, max: 5000 },
+  { name: 'AI_DAILY_STOP_NEW_CENTS', group: 'coach', kind: 'int', fallback: '100', min: 0, max: 5000 },
+  { name: 'AI_NEW_ACCOUNT_DAYS', group: 'coach', kind: 'int', fallback: '7', min: 0, max: 90 },
   { name: 'COACH_TESTERS', group: 'coach', kind: 'emails', fallback: '' },
   { name: 'COACH_SOURCES_ENABLED', group: 'coach', kind: 'bool', fallback: 'false' },
 ];
@@ -1193,4 +1239,35 @@ export interface AdminLogSummary {
 export interface LogResolveRequest {
   id: number;
   fixed: boolean;
+}
+
+// ───────────────────────────── Coach instructions (plan/62 U4, Legal 16 §5) ─────────────────────────────
+
+/** One saved version of the founder's instructions, as the panel lists them. */
+export interface CoachInstructionsVersion {
+  version: number;
+  chars: number;
+  createdAt: string;
+  createdBy: string;
+  /** The safety smoke set's result for this version; null until it ran. */
+  checked: { passed: number; total: number; at: string } | null;
+  publishedAt: string | null;
+}
+
+/** GET /v1/admin/coach/instructions (coach.instructions): the live text and the last versions. */
+export interface CoachInstructionsResponse {
+  live: { version: number; body: string } | null;
+  versions: CoachInstructionsVersion[];
+  maxChars: number;
+}
+
+/**
+ * POST /v1/admin/coach/instructions { body, publish }: saves a version, runs the safety smoke set with it, and publishes
+ * it when `publish` is true and every case passed. POST /v1/admin/coach/instructions/publish { version }: publishes an
+ * earlier version that passed (the rollback); 409 'unchecked' when it didn't.
+ */
+export interface CoachInstructionsSaveResponse {
+  version: number;
+  smoke: { passed: number; total: number; failures: { id: string; got: string }[] } | null;
+  published: boolean;
 }

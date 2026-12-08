@@ -12,6 +12,7 @@ import type {
   AdminExerciseTraining,
   AdminFinance,
   AdminSettingsResponse,
+  CoachInstructionsResponse,
   LeaderboardsResponse,
   PromoListResponse,
   PushLogResponse,
@@ -114,6 +115,7 @@ const query = (params: Record<string, string | number | undefined | null | false
 export const read = {
   dashboard: (token: string) => callApi<AdminDashboard>('/v1/admin/dashboard', { token }),
   settings: (token: string) => callApi<AdminSettingsResponse>('/v1/admin/settings', { token }),
+  coachInstructions: (token: string) => callApi<CoachInstructionsResponse>('/v1/admin/coach/instructions', { token }),
   promos: (token: string) => callApi<PromoListResponse>('/v1/admin/promos', { token }),
   leaderboards: (token: string) => callApi<LeaderboardsResponse>('/v1/admin/leaderboards', { token }),
   push: (token: string) => callApi<PushLogResponse>('/v1/admin/push?days=30', { token }),

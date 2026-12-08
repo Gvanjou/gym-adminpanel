@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import QRCode from 'qrcode';
 
 import { fill, formatDate, isLang } from '@/i18n';
-import { type AdminCodeResponse, type AdminLogGroup, type AdminMe, type AdminSessionResponse, type MfaEnableResponse, type MfaSetupResponse, type AdminSettingsResponse, type Customer, type DeleteCustomerRequest, type LeaderboardsResponse, type PromoListResponse, type PromoUsesResponse, type StaffListResponse, type StaffRole } from '@/lib/api/types';
+import { type AdminCodeResponse, type AdminLogGroup, type AdminMe, type AdminSessionResponse, type MfaEnableResponse, type MfaSetupResponse, type AdminSettingsResponse, type CoachInstructionsResponse, type CoachInstructionsSaveResponse, type Customer, type DeleteCustomerRequest, type LeaderboardsResponse, type PromoListResponse, type PromoUsesResponse, type StaffListResponse, type StaffRole } from '@/lib/api/types';
 import { failureText, type FormState } from '@/lib/form';
 import { proEnd } from '@/lib/format';
 import { activeSchema, appCodeSchema, check, codeSchema, customerSchema, deleteCustomerSchema, emailSchema, formObject, grantProSchema, inviteSchema, renewSchema, revokeProSchema, roleSchema, secondCodeSchema, staffIdSchema } from '@/lib/schema';
@@ -315,4 +315,36 @@ export async function resolveLog(id: number, fixed: boolean): Promise<FormState>
   if (!r.ok) return failed(r);
   refresh();
   return { status: 'ok', message: fixed ? d.logs.fixedDone : d.logs.reopened };
+}
+
+// ───────────────────────────── coach instructions ─────────────────────────────
+
+export type CoachInstructionsState = FormState & { body?: string };
+
+/** Saves a version and runs the safety set with it; `publish` puts it live when every check passed. */
+export async function saveCoachInstructions(prev: CoachInstructionsState, data: FormData): Promise<CoachInstructionsState> {
+  const { d } = await getI18n();
+  const t = d.coachInstructions;
+  const body = String(data.get('body') ?? '');
+  const publish = data.get('intent') === 'publish';
+  const r = await callApi<CoachInstructionsSaveResponse>('/v1/admin/coach/instructions', { body: { body, publish }, token: await readSession() });
+  if (!r.ok) {
+    // The field's own limit stops an over-long text, so a 400 here is the personal-data refusal.
+    if (r.status === 400) return { status: 'error', message: t.personal, body };
+    return { ...(await failed(r)), body };
+  }
+  refresh();
+  const { version, smoke, published } = r.data;
+  if (!smoke) return { status: 'error', message: fill(t.unchecked, { version }), body };
+  if (smoke.passed !== smoke.total) return { status: 'error', message: fill(t.failed, { failed: smoke.total - smoke.passed, total: smoke.total, version }), body };
+  return { status: 'ok', message: fill(published ? t.passed : t.passedNotLive, { passed: smoke.passed, total: smoke.total, version }), body };
+}
+
+/** Puts an earlier version that passed live again (the rollback). */
+export async function publishCoachInstructions(version: number): Promise<FormState> {
+  const { d } = await getI18n();
+  const r = await callApi<CoachInstructionsResponse>('/v1/admin/coach/instructions/publish', { body: { version }, token: await readSession() });
+  if (!r.ok) return failed(r);
+  refresh();
+  return { status: 'ok', message: fill(d.coachInstructions.published, { version }) };
 }

@@ -182,7 +182,7 @@ async function Body({ lang, d }: { lang: Lang; d: Dict }) {
               <ColumnChart name={t.incomeChart} {...incomeChart(lang, money.income.months, t)} />
             </ChartCard>
           </div>
-          <ChartCard title={t.proMembers} aside={money.pro.given ? fill(t.proGiven, { n: n(money.pro.given) }) : undefined}>
+          <ChartCard title={t.proMembers} aside={[money.pro.given ? fill(t.proGiven, { n: n(money.pro.given) }) : '', money.pro.test ? fill(t.proTest, { n: n(money.pro.test) }) : ''].filter(Boolean).join(' · ') || undefined}>
             <div className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-8">
               <p className="text-[40px] leading-none font-semibold tracking-tight [font-family:var(--font-number)]">{n(money.pro.members)}</p>
               <SplitBar

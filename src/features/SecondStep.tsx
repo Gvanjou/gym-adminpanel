@@ -74,7 +74,7 @@ export function SetUpApp({ d, email }: { d: Dict; email: string }) {
           <a
             className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-edge px-3 text-[15px] transition-colors hover:bg-surface"
             href={`data:text/plain;charset=utf-8,${encodeURIComponent(file)}`}
-            download="gymside-admin-recovery-codes.txt">
+            download="gymup-admin-recovery-codes.txt">
             <Download aria-hidden="true" size={16} />
             {t.download}
           </a>

@@ -46,7 +46,7 @@ describe('training form', () => {
   it('words a plan problem and a history line in the panel\'s language', () => {
     const lost = { kind: 'muscle_lost' as const, group: 'quads', preset: 'home_gym', level: 1, days: 3, minutes: '45-60', limitations: ['knee' as const] };
     expect(planProblemText(dict('en').training, lost)).toBe('Nothing left in the week for quads (At home, level 1, 3 days a week, 45–60 min, injury: Knee)');
-    expect(planProblemText(dict('ka').training, lost)).toBe('კვირაში აღარაფერი რჩება ამ ჯგუფისთვის: ოთხთავა (სახლში, დონე 1, კვირაში 3 დღე, 45–60 წთ, ტრავმა: მუხლი)');
+    expect(planProblemText(dict('ka').training, lost)).toBe('კვირაში ამ კუნთისთვის არცერთი სავარჯიშო აღარ რჩება: კვადრიცეფსი (სახლში, დონე 1, კვირაში 3 დღე, 45–60 წთ, ტრავმა: მუხლი)');
     expect(planProblemText(dict('en').training, { ...lost, kind: 'unsafe', exerciseId: 'goblet_squat', limitations: [] }, 'Goblet Squat')).toBe('Goblet Squat is given despite an injury it is unsafe for (At home, level 1, 3 days a week, 45–60 min)');
     expect(trainingLine(dict('en').training, BASE)).toBe('Level 2 · never with: Knee · first weight 0.4 / 0.24');
     expect(trainingLine(dict('en').training, { ...BASE, contraindications: ['knee', 'lower_back'] })).toContain('never with: Lower back, Knee ·');
