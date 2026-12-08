@@ -7,6 +7,8 @@ import type { SignInNotice } from '@/server/oauth';
 
 /** The official marks (plan/54 D6), each its owner's file, unaltered: Google's "G" and Apple's logo. */
 const MARK = { google: '/brand/google-g.svg', apple: '/brand/apple-logo.svg' } as const;
+/** Apple's logo-only file pads its mark inside a 56 square, so it is drawn at 64 and pulled in to sit as large as the 20 pt G (as on the website). */
+const SIZE = { google: { size: 20, pull: '' }, apple: { size: 64, pull: '-mx-[22px] -my-[22px]' } } as const;
 /** The title in one run (spec 22 §1.1): the platform font at Medium, mixed case, never BPG or the page's tracking. */
 const TITLE = { fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', fontWeight: 500, letterSpacing: 'normal' } as const;
 /** Google's light button (#747775 stroke); Apple's white with an outline, so it stays a button on the light theme. */
@@ -22,7 +24,7 @@ function ProviderButton({ provider, label }: { provider: keyof Providers; label:
       value={provider}
       className={`inline-flex min-h-12 w-full items-center justify-center gap-[10px] rounded-full border bg-white px-6 text-[15px] text-[#1f1f1f] transition-[background-color,scale] duration-150 active:scale-[0.97] active:bg-[#e8e8e8] ${EDGE[provider]}`}
       style={TITLE}>
-      <Image src={MARK[provider]} alt="" width={20} height={20} unoptimized />
+      <Image src={MARK[provider]} alt="" width={SIZE[provider].size} height={SIZE[provider].size} className={SIZE[provider].pull} unoptimized />
       <span>{label}</span>
     </button>
   );
