@@ -1032,6 +1032,8 @@ export const APP_SETTINGS: readonly SettingSpec[] = [
   { name: 'SUPPORT_EMAIL', group: 'links', kind: 'email', fallback: '' },
   { name: 'FLITT_TEST_EMAILS', group: 'payments', kind: 'emails', fallback: '' },
   { name: 'COACH_ENABLED', group: 'switches', kind: 'bool', fallback: 'false' },
+  // Apps below this coach protocol get "please update" instead of an answer (Legal 33 §4); 1 = from 9443991d on.
+  { name: 'COACH_MIN_CLIENT', group: 'coach', kind: 'int', fallback: '0', min: 0, max: 1000 },
   { name: 'AI_CENTS_MONTHLY', group: 'coach', kind: 'int', fallback: '200', min: 0, max: 10000 },
   { name: 'AI_CENTS_HALF_YEAR', group: 'coach', kind: 'int', fallback: '150', min: 0, max: 10000 },
   { name: 'AI_CENTS_YEARLY', group: 'coach', kind: 'int', fallback: '100', min: 0, max: 10000 },
