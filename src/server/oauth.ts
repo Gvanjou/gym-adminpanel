@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server';
 import type { AdminSessionResponse } from '@/lib/api/types';
 import type { Theme } from '@/lib/theme';
 
-import { apiBase, callApi } from './api';
+import { apiBase, callApi, EDGE_REGION } from './api';
 import { SECOND_STEP, SESSION_COOKIE, sessionMaxAge } from './session';
 
 /*
@@ -20,8 +20,9 @@ export type SignInNotice = 'cancelled' | 'expired' | 'failed' | 'not_invited';
 export const SIGN_IN_NOTICES: readonly SignInNotice[] = ['cancelled', 'expired', 'failed', 'not_invited'];
 export const signInNotice = (v: unknown): SignInNotice | null => ((SIGN_IN_NOTICES as readonly unknown[]).includes(v) ? (v as SignInNotice) : null);
 
+/** The browser can't send x-region, so the region rides in the address (9 Dec: the start ran in Frankfurt, 5 s and more). */
 export const apiStart = (provider: 'google' | 'apple', another: boolean): string =>
-  `${apiBase()}/v1/auth/oauth/start?provider=${provider}&client=admin${another ? '&another=1' : ''}`;
+  `${apiBase()}/v1/auth/oauth/start?provider=${provider}&client=admin${another ? '&another=1' : ''}&forceFunctionRegion=${EDGE_REGION}`;
 
 export function parseNotInvited(raw: string | undefined): { email: string; relay: boolean } | null {
   try {
