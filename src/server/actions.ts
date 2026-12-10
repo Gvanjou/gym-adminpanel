@@ -4,8 +4,8 @@ import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import QRCode from 'qrcode';
 
-import { fill, formatDate, isLang } from '@/i18n';
-import { type AdminCodeResponse, type AdminLogGroup, type AdminMe, type AdminSessionResponse, type MfaEnableResponse, type MfaSetupResponse, type AdminSettingsResponse, type CoachInstructionsResponse, type CoachInstructionsSaveResponse, type Customer, type DeleteCustomerRequest, type LeaderboardsResponse, type PromoListResponse, type PromoUsesResponse, type StaffListResponse, type StaffRole } from '@/lib/api/types';
+import { fill, isLang } from '@/i18n';
+import { type AdminCodeResponse, type AdminLogGroup, type AdminMe, type AdminSessionResponse, type MfaEnableResponse, type MfaSetupResponse, type AdminSettingsResponse, type CoachInstructionsResponse, type CoachInstructionsSaveResponse, type Customer, type DeleteCustomerRequest, type LeaderboardsResponse, type StaffListResponse, type StaffRole } from '@/lib/api/types';
 import { failureText, type FormState } from '@/lib/form';
 import { proEnd } from '@/lib/format';
 import { activeSchema, appCodeSchema, check, codeSchema, customerSchema, deleteCustomerSchema, emailSchema, formObject, grantProSchema, inviteSchema, renewSchema, revokeProSchema, roleSchema, secondCodeSchema, staffIdSchema } from '@/lib/schema';
@@ -257,33 +257,6 @@ export async function saveSetting(name: string, value: string | null): Promise<F
   }
   refresh();
   return { status: 'ok', message: fill(d.ops.settings.saved, { sec: r.data.appliesWithinSec }) };
-}
-
-/** Makes a promo code; the answer carries the code, shown once. */
-export async function createPromo(_prev: FormState & { code?: string }, data: FormData): Promise<FormState & { code?: string }> {
-  const { d } = await getI18n();
-  const values = formObject(data);
-  const days = values.length === 'lifetime' ? null : Number(values.length);
-  const maxUses = Number(values.uses);
-  const until = values.until ? new Date(`${values.until}T23:59:59+04:00`).toISOString() : null;
-  const r = await callApi<PromoListResponse>('/v1/admin/promos/create', { body: { days, maxUses, label: values.label ?? '', until }, token: await readSession() });
-  if (!r.ok) return r.status === 400 ? { status: 'error', message: d.ops.promos.bad, values } : failed(r, values);
-  refresh();
-  return { status: 'ok', code: r.data.code };
-}
-
-export async function setPromoActive(_prev: FormState, data: FormData): Promise<FormState> {
-  const { d } = await getI18n();
-  const r = await callApi<PromoListResponse>('/v1/admin/promos/active', { body: { id: String(data.get('id') ?? ''), active: data.get('active') === 'true' }, token: await readSession() });
-  if (!r.ok) return failed(r);
-  refresh();
-  return { status: 'ok', message: d.ops.promos.switched };
-}
-
-/** Who used a code, read when its row is opened: each use's date worded here (the browser may lack Georgian formats). */
-export async function promoUses(id: string): Promise<{ date: string; platform: string; account: boolean }[] | null> {
-  const [{ lang }, r] = await Promise.all([getI18n(), callApi<PromoUsesResponse>(`/v1/admin/promos/uses?id=${encodeURIComponent(id)}`, { token: await readSession() })]);
-  return r.ok ? r.data.uses.map((u) => ({ date: formatDate(lang, u.at), platform: u.platform, account: u.userId !== null })) : null;
 }
 
 export async function resolveFlag(_prev: FormState, data: FormData): Promise<FormState> {

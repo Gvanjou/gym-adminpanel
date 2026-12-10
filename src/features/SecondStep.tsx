@@ -32,7 +32,7 @@ function CopyButton({ text, d }: { text: string; d: Dict['mfa'] }) {
 function Heading({ title, lead }: { title: string; lead: string }) {
   return (
     <div className="grid gap-2">
-      <h1 className="text-2xl font-medium">{title}</h1>
+      <h1 className="text-2xl font-bold">{title}</h1>
       <p className="text-muted">{lead}</p>
     </div>
   );

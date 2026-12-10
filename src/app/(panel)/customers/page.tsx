@@ -110,7 +110,7 @@ async function Rows({ q, lang, d }: { q: Query; lang: Lang; d: Dict }) {
                 </Link>
               </td>
               <td className="whitespace-nowrap text-muted">{c.phone ?? ''}</td>
-              <td>{c.pro ? <Badge tone="iris">{fill(t.proUntil, { date: formatDate(lang, c.pro.until) })}</Badge> : <span className="text-sm text-faint">{t.noPro}</span>}</td>
+              <td>{c.pro ? c.pro.source === 'test' ? <Badge>{fill(t.testProUntil, { date: formatDate(lang, c.pro.until) })}</Badge> : <Badge tone="iris">{fill(t.proUntil, { date: formatDate(lang, c.pro.until) })}</Badge> : <span className="text-sm text-faint">{t.noPro}</span>}</td>
               <td>
                 <span className="flex flex-wrap gap-1.5">
                   {c.subscription === 'active' ? <Status tone="iris">{t.subActive}</Status> : null}

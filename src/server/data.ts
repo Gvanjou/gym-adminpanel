@@ -5,6 +5,11 @@ import { cache } from 'react';
 
 import type {
   AdminContentItem,
+  CampaignCodesResponse,
+  CampaignFiguresResponse,
+  CampaignListResponse,
+  CampaignResponse,
+  CampaignUsesResponse,
   AdminContentResponse,
   AdminDashboard,
   AdminExercise,
@@ -14,7 +19,6 @@ import type {
   AdminSettingsResponse,
   CoachInstructionsResponse,
   LeaderboardsResponse,
-  PromoListResponse,
   PushLogResponse,
   SystemResponse,
   AdminLogGroup,
@@ -116,7 +120,12 @@ export const read = {
   dashboard: (token: string) => callApi<AdminDashboard>('/v1/admin/dashboard', { token }),
   settings: (token: string) => callApi<AdminSettingsResponse>('/v1/admin/settings', { token }),
   coachInstructions: (token: string) => callApi<CoachInstructionsResponse>('/v1/admin/coach/instructions', { token }),
-  promos: (token: string) => callApi<PromoListResponse>('/v1/admin/promos', { token }),
+  campaigns: (token: string, q: { q?: string; kind?: string; state?: string; cursor?: string }) =>
+    callApi<CampaignListResponse>(`/v1/admin/campaigns${query({ q: q.q, kind: q.kind, state: q.state, cursor: q.cursor })}`, { token }),
+  campaign: (token: string, id: string) => callApi<CampaignResponse>(`/v1/admin/campaigns/one${query({ id })}`, { token }),
+  campaignFigures: (token: string, id: string) => callApi<CampaignFiguresResponse>(`/v1/admin/campaigns/figures${query({ id })}`, { token }),
+  campaignCodes: (token: string, id: string) => callApi<CampaignCodesResponse>(`/v1/admin/campaigns/codes${query({ id })}`, { token }),
+  campaignUses: (token: string, id: string, cursor?: string) => callApi<CampaignUsesResponse>(`/v1/admin/campaigns/uses${query({ id, cursor })}`, { token }),
   leaderboards: (token: string) => callApi<LeaderboardsResponse>('/v1/admin/leaderboards', { token }),
   push: (token: string) => callApi<PushLogResponse>('/v1/admin/push?days=30', { token }),
   system: (token: string) => callApi<SystemResponse>('/v1/admin/system', { token }),

@@ -43,40 +43,10 @@
   --color-chart-pale: #c3c4ff;
   --color-grid: rgba(255, 255, 255, 0.07);
 
-  /* Headings, labels, buttons, tables, inputs: Georgian in the capitals, Latin in FiraGO. */
-  --font-heading: "BPG Nino Mtavruli", var(--font-firago), system-ui, sans-serif;
-  /* Paragraphs: FiraGO mixed case, never capitals (the app's `para`). */
-  --font-body: var(--font-firago), system-ui, sans-serif;
-  /* A Georgian unit beside a number ("კგ") takes the capitals, as the app's splitGeorgianRuns does. */
-  --font-number: var(--font-barlow), "BPG Nino Mtavruli", var(--font-firago), system-ui, sans-serif;
-}
-
-/*
- * BPG Nino Mtavruli, the app's capitals, drawn on the plain Mkhedruli code points (founder, 26 Nov; BPG InfoTech's
- * written permission still requested, brand/licenses.md). The app's TTF byte for byte: its notice forbids
- * modifying or subsetting it. Georgian code points only, so Latin and digits stay FiraGO; one Regular file for
- * every weight, as in the app; 90 % is the app's scale for it (face.ts).
- */
-@font-face {
-  font-family: "BPG Nino Mtavruli";
-  src: url("/fonts/BPGNinoMtavruli-Regular.ttf") format("truetype");
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+10D0-10FF;
-  size-adjust: 90%;
-}
-
-/* The same file for the punctuation around Georgian capitals: FiraGO's marks sit heavy beside the thin caps. */
-@font-face {
-  font-family: "BPG Nino Mtavruli Punctuation";
-  src: url("/fonts/BPGNinoMtavruli-Regular.ttf") format("truetype");
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+21, U+28-29, U+2C-2E, U+3A-3B, U+3F, U+AB, U+BB, U+201C, U+201E;
-  size-adjust: 90%;
-}
-html:lang(ka) {
-  --font-heading: "BPG Nino Mtavruli", "BPG Nino Mtavruli Punctuation", var(--font-firago), system-ui, sans-serif;
+  /* Every role in Google Sans, Georgian in ordinary letters, as the app and the site (V-370); numbers in Barlow. */
+  --font-heading: var(--font-google-sans), system-ui, sans-serif;
+  --font-body: var(--font-google-sans), system-ui, sans-serif;
+  --font-number: var(--font-barlow), var(--font-google-sans), system-ui, sans-serif;
 }
 
 /*
@@ -147,7 +117,7 @@ html:lang(ka) {
 
 html {
   color-scheme: dark;
-  /* Every weight has a real face, and BPG's one file is never smeared into a fake bold. */
+  /* Every weight has a real face, never a synthesised bold. */
   font-synthesis: none;
 }
 
@@ -159,31 +129,19 @@ body {
 }
 
 /*
- * Reading text takes FiraGO mixed case, as the app's paragraphs and long strings do: a <p> is a sentence here
- * (hints, notes, empty states, messages); short labels are spans, cells and headings. The capitals' tracking
- * (face.ts) gives small caps air; small text takes 0.04 em, under the app's 0.06, because the same cell often
- * carries Latin (an email, an id) that the app leaves untracked. In the base layer, so a page's own face or
- * tracking utility (a KPI's Barlow, a mono message) still wins.
+ * The app's weights (spec 67 §2.1): body 500, small text 600, titles 700. In the base layer, so a page's own weight
+ * utility still wins.
  */
 @layer base {
-  p,
-  textarea {
-    font-family: var(--font-body);
+  body {
+    font-weight: 500;
   }
-  html:lang(ka) body {
-    letter-spacing: 0.02em;
+  :is(.text-xs, .text-sm) {
+    font-weight: 600;
   }
-  html:lang(ka) :is(.text-xs, .text-sm) {
-    letter-spacing: 0.04em;
+  :is(h1, h2, h3) {
+    font-weight: 700;
   }
-  html:lang(ka) :is(p, textarea, .num) {
-    letter-spacing: normal;
-  }
-}
-
-/* Unlayered: a heading's tracking-tight suits Latin, not caps. */
-html:lang(ka) :is(h1, h2, h3) {
-  letter-spacing: 0.015em;
 }
 
 :focus-visible {

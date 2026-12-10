@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Toaster } from 'sonner';
 
+import { FocusFirstError } from '@/components/FocusFirstError';
 import { BRAND_NAME } from '@/config';
 import { fill } from '@/i18n';
 import { getI18n } from '@/server/lang';
@@ -21,6 +22,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={lang} className={fontVariables} data-theme={theme === 'system' ? undefined : theme}>
       <body className="min-h-dvh">
         {children}
+        <FocusFirstError />
         {/* Finished actions are confirmed here; errors stay next to the form that failed. */}
         <Toaster theme={theme} position="bottom-right" toastOptions={{ classNames: { toast: 'rounded-xl! bg-elevated! text-text! border-edge!' } }} />
       </body>

@@ -19,7 +19,7 @@ const ITEMS: { href: string; label: keyof Dict['nav']; icon: LucideIcon; needs: 
   { href: '/analytics', label: 'analytics', icon: ChartPie, needs: 'dashboard.money', group: 'business' },
   { href: '/customers', label: 'customers', icon: Contact, needs: 'customers.view', group: 'business' },
   { href: '/payments', label: 'payments', icon: CreditCard, needs: 'payments.view', group: 'business' },
-  { href: '/promos', label: 'promos', icon: Ticket, needs: 'promo.manage', group: 'business' },
+  { href: '/campaigns', label: 'campaigns', icon: Ticket, needs: 'promo.manage', group: 'business' },
   { href: '/exercises', label: 'exercises', icon: Dumbbell, needs: 'content.view', group: 'content' },
   { href: '/leaderboards', label: 'boards', icon: Trophy, needs: 'community.manage', group: 'community' },
   { href: '/notifications', label: 'push', icon: BellRing, needs: 'dashboard.usage', group: 'community' },

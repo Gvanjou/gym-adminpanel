@@ -63,7 +63,9 @@ export type ConflictReason =
   | 'email_mismatch' // delete: the typed email is not the account's
   | 'unsafe' // training data: the plan check found a problem (details.check: PlanCheck)
   | 'unchanged' // training data: nothing differs from what is live
-  | 'enrolled'; // authenticator set-up while one is already set up
+  | 'enrolled' // authenticator set-up while one is already set up
+  | 'name_taken' // campaigns: an active campaign already has this name (also on switching one back on)
+  | 'word_taken'; // campaigns: a code already reads as this word (O reads as 0, I and L as 1)
 
 // ───────────────────────────── session ─────────────────────────────
 
@@ -1125,6 +1127,223 @@ export interface PromoListResponse {
 
 export interface PromoUsesResponse {
   uses: { at: string; expiresAt: string | null; platform: string; userId: string | null }[];
+}
+
+// ───────────────────────────── Campaigns (plan/71, spec 77; promo.manage) ─────────────────────────────
+// Every promo code belongs to a campaign. The codes made before campaigns sit in one pass campaign named
+// "Before campaigns". The routes above (/v1/admin/promos*) keep working for the old screen and put a new code
+// there.
+
+export type CampaignKind = 'pass' | 'discount';
+/** Worked out by the server from `active` and the dates: not_started before startsAt, ended after endsAt. */
+export type CampaignState = 'active' | 'not_started' | 'ended' | 'off';
+/** The website's plans a discount may apply to. */
+export type DiscountPlan = 'monthly' | 'half_year' | 'yearly';
+export const DISCOUNT_PLANS: readonly DiscountPlan[] = ['monthly', 'half_year', 'yearly'];
+
+/**
+ * Codes only an owner or admin may make (the leader, 10 Dec): free Pro for anyone who has the code, with no limit on it.
+ * Support gets 403 `forbidden` with `details.reason`; the first rule that applies is named.
+ */
+export type CodeNeedsAdmin = 'full_discount' | 'unlimited_uses' | 'long_pass';
+/** The longest pass support may make, in days. */
+export const SUPPORT_PASS_MAX_DAYS = 31;
+
+/** Limits of the form (the server checks the same). */
+export const CAMPAIGN_LIMITS = {
+  name: 60,
+  partner: 80,
+  arrangement: 500,
+  appleOffer: 120,
+  /** A chosen word: 4–20 letters and digits, discounts only. */
+  wordMin: 4,
+  wordMax: 20,
+  percentMin: 5,
+  percentMax: 100,
+  /** Uses of one code; a discount may also have no limit (`maxUses: null`), a pass may not. */
+  maxUses: 100_000,
+  /** A discount's "How many uses" starts here (the leader, 10 Dec). */
+  defaultDiscountUses: 100,
+} as const;
+
+/** One row of the list. Figures are real counts; for a pass campaign the paid figures are null. */
+export interface CampaignRow {
+  id: string;
+  name: string;
+  partner: string | null;
+  kind: CampaignKind;
+  startsAt: string | null;
+  endsAt: string | null;
+  active: boolean;
+  state: CampaignState;
+  codes: number;
+  /** Uses of all its codes. */
+  uses: number;
+  /** The sum of its codes' limits; null when any code has no limit. */
+  maxUses: number | null;
+  /** Discount: approved orders with its codes (refunded ones included). Null for a pass. */
+  paidOrders: number | null;
+  /** Discount: GEL received, refunds taken off. Null for a pass. */
+  revenueGel: number | null;
+  createdAt: string;
+}
+
+/**
+ * GET /v1/admin/campaigns?q=&kind=&state=&cursor= → newest first, 25 a page, searched and filtered on the server.
+ * `q` matches name or partner; `kind` pass|discount; `state` active|ended (ended = not_started, ended or off).
+ * `nextCursor` goes back as `cursor` for the next page; null on the last one.
+ */
+export interface CampaignListResponse {
+  campaigns: CampaignRow[];
+  nextCursor: string | null;
+  paywallEnabled: boolean;
+}
+
+/** A campaign's own fields (its page, Edit). */
+export interface Campaign {
+  id: string;
+  name: string;
+  kind: CampaignKind;
+  partner: string | null;
+  /** What was agreed: a note only, nothing is computed from it. */
+  arrangement: string | null;
+  /** Discount: the App Store offer's name and how many were issued, as a note. */
+  appleOffer: string | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  active: boolean;
+  state: CampaignState;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** What one code gives. A code's rule never changes after it is made; only `active` does. */
+export type CodeRule =
+  | { kind: 'pass'; days: number | null } // null: lifetime
+  | {
+    kind: 'discount';
+    /** Exactly one of percent and priceGel. */
+    percent: number | null;
+    /** The price the member pays for the first period. */
+    priceGel: number | null;
+    plans: DiscountPlan[];
+    /** Version 1 has first payment only; renewals charge the plan's price. */
+    firstPaymentOnly: true;
+  };
+
+export interface CampaignCode {
+  id: string;
+  /** A chosen word, readable (as typed, in capitals). Null for a random code, which is never shown again. */
+  word: string | null;
+  rule: CodeRule;
+  uses: number;
+  maxUses: number | null;
+  /** The code's own switch; the campaign's switch and dates stop all its codes as well. */
+  active: boolean;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+/**
+ * A new code's fields. Pass: `days` (7–3650, null = lifetime) and `maxUses` (1–100000, never null), random only.
+ * Discount: `percent` (5–100, whole) or `priceGel` (below each chosen plan's price, at least Flitt's smallest
+ * amount), `plans` (default all), `maxUses` (1–100000 or null for no limit) and an optional `word`.
+ */
+export type CodeInput =
+  | { kind: 'pass'; days: number | null; maxUses: number }
+  | { kind: 'discount'; percent?: number; priceGel?: number; plans?: DiscountPlan[]; maxUses: number | null; word?: string };
+
+/**
+ * POST /v1/admin/campaigns/create → CampaignCreateResponse: the campaign and its first code in one step. The code's
+ * kind must be the campaign's. Dates are ISO times; empty = from now, no end.
+ */
+export interface CampaignCreateRequest {
+  name: string;
+  kind: CampaignKind;
+  partner?: string;
+  arrangement?: string;
+  appleOffer?: string;
+  startsAt?: string;
+  endsAt?: string;
+  code: CodeInput;
+}
+
+/** The new code's text: shown once for a random code; a word can be read again in its codes. */
+export interface CampaignCreateResponse {
+  campaign: Campaign;
+  code: string;
+}
+
+/**
+ * POST /v1/admin/campaigns/update { id, name?, partner?, arrangement?, appleOffer?, startsAt?, endsAt? } → { campaign }.
+ * The kind never changes. A field sent as null or "" is cleared (name excepted).
+ * POST /v1/admin/campaigns/active { id, active } → { campaign }: off stops its codes at once; Pro already given stays.
+ * GET  /v1/admin/campaigns/one?id= → { campaign }
+ */
+export interface CampaignResponse {
+  campaign: Campaign;
+}
+
+/**
+ * GET /v1/admin/campaigns/codes?id=<campaign> → { codes }, newest first.
+ * POST /v1/admin/campaigns/codes/create { campaignId, code: CodeInput } → { codes, code }: `code` is the new code's text.
+ * POST /v1/admin/campaigns/codes/active { id, active } → { codes }
+ */
+export interface CampaignCodesResponse {
+  codes: CampaignCode[];
+  code?: string;
+}
+
+/**
+ * GET /v1/admin/campaigns/figures?id= → real numbers only; a figure the server can't give is absent, never 0.
+ * `laterPaid` (pass): accounts that used a code and paid afterwards (website or App Store). Codes used on a phone
+ * that was never signed in can't be followed, so it counts accounts only.
+ * `usesByDay`: Tbilisi days with at least one use, oldest first.
+ */
+export interface CampaignFiguresResponse {
+  uses: number;
+  maxUses: number | null;
+  codes: number;
+  paidOrders?: number;
+  revenueGel?: number;
+  /** Discount: orders refunded after paying (counted in paidOrders too). */
+  refunded?: number;
+  /** Discount: 100 % uses, which have no order. */
+  freeUses?: number;
+  laterPaid?: number;
+  /** Discount: accounts whose subscription renewed at least once after the discounted payment. */
+  renewed?: number;
+  usesByDay: { day: string; uses: number }[];
+}
+
+/**
+ * GET /v1/admin/campaigns/uses?id=&cursor= → newest first, 50 a page. No names or emails.
+ * Pass: when, until when, kind of phone. Discount: when, plan, amount paid (0 for a 100 % use), refunded.
+ */
+export type CampaignUse =
+  | { kind: 'pass'; at: string; expiresAt: string | null; platform: string }
+  | { kind: 'discount'; at: string; plan: DiscountPlan; paidGel: number; refunded: boolean };
+
+export interface CampaignUsesResponse {
+  uses: CampaignUse[];
+  nextCursor: string | null;
+}
+
+/**
+ * POST /v1/admin/campaigns/preview { percent? | priceGel?, plans? } → what each chosen plan costs with that
+ * discount, from the server's prices, before anything is made. `problem` says why a plan can't take it.
+ */
+export interface DiscountPreviewResponse {
+  plans: {
+    plan: DiscountPlan;
+    listGel: number;
+    /** The first payment; 0 with 100 % (one period free, no card, no renewal). */
+    firstGel: number;
+    months: number;
+    problem: null | 'not_below_price' | 'below_minimum';
+  }[];
+  /** Flitt's smallest amount: a first payment between 0 and this is refused. */
+  minimumGel: number;
 }
 
 export interface LeaderboardFlag {

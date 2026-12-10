@@ -35,7 +35,7 @@ export function SignInForm({ d, providers }: { d: Dict; providers?: ReactNode })
       <form className="grid gap-5" action={verifyAction} onSubmit={(e) => precheck(e, codeSchema, verified)} noValidate>
         <input type="hidden" name="email" value={sent.codeSent.email} />
         <div className="grid gap-2">
-          <h1 className="text-2xl font-medium">{d.signIn.codeTitle}</h1>
+          <h1 className="text-2xl font-bold">{d.signIn.codeTitle}</h1>
           <p className="text-muted">{fill(d.signIn.codeLead, { email: sent.codeSent.email })}</p>
         </div>
         <TextField
@@ -65,7 +65,7 @@ export function SignInForm({ d, providers }: { d: Dict; providers?: ReactNode })
   return (
     <div className="grid gap-5">
       <div className="grid gap-2">
-        <h1 className="text-2xl font-medium">{d.signIn.title}</h1>
+        <h1 className="text-2xl font-bold">{d.signIn.title}</h1>
         <p className="text-muted">{d.signIn.lead}</p>
       </div>
       {providers}

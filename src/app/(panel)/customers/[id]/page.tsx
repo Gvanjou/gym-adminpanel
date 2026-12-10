@@ -149,6 +149,8 @@ async function Body({ id, lang, d }: { id: string; lang: Lang; d: Dict }) {
   const live = c.pro.filter((p) => periodState(p, now) !== 'stateRevoked' && Date.parse(p.endsAt) > now);
   const proUntil = live.map((p) => p.endsAt).sort().at(-1);
   const proNow = live.some((p) => periodState(p, now) === 'stateLive');
+  // Only test Pro is running: it reads as a test, never as the plain "Pro" (Legal 41 §2.2).
+  const testOnly = proNow && live.every((p) => p.source === 'test');
   const sub = c.subscription;
   const risk = deleteRisk(c.pro, now);
 
@@ -163,8 +165,8 @@ async function Body({ id, lang, d }: { id: string; lang: Lang; d: Dict }) {
           <Avatar name={c.profile ? `${c.profile.firstName} ${c.profile.lastName}` : c.email} size={56} />
           <div className="grid min-w-0 gap-1">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="text-[26px] leading-tight font-semibold tracking-tight">{c.profile ? `${c.profile.firstName} ${c.profile.lastName}` : c.email}</h1>
-              {proNow ? <Badge tone="iris">Pro</Badge> : null}
+              <h1 className="text-[26px] leading-tight font-bold tracking-tight">{c.profile ? `${c.profile.firstName} ${c.profile.lastName}` : c.email}</h1>
+              {testOnly && proUntil ? <Badge>{fill(t.testPro, { date: proEnd(lang, d, proUntil) })}</Badge> : proNow ? <Badge tone="iris">Pro</Badge> : null}
             </div>
             <p className="text-muted">
               {c.email}
@@ -198,7 +200,7 @@ async function Body({ id, lang, d }: { id: string; lang: Lang; d: Dict }) {
                   <td>
                     <p className="flex flex-wrap items-center gap-2">
                       {d.source[p.source]}
-                      {p.source === 'test' ? <Badge>{t.testMode}</Badge> : null}
+                      {p.source === 'test' ? <Badge>{fill(t.testPro, { date: proEnd(lang, d, p.endsAt) })}</Badge> : null}
                     </p>
                     {p.note ? <p className="text-sm text-faint">{p.note}</p> : null}
                   </td>

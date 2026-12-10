@@ -2,25 +2,23 @@ import { Barlow_Condensed } from 'next/font/google';
 import localFont from 'next/font/local';
 
 /*
- * The app's faces (frontend/src/theme/tokens.ts, face.ts), self-hosted by next/font: FiraGO for text, Barlow
- * Condensed for numbers, and BPG Nino Mtavruli for Georgian (globals.css, every role but paragraphs).
+ * The app's faces (frontend/src/theme/tokens.ts, face.ts), self-hosted by next/font: Google Sans for all text in ka,
+ * ru and en since 3 Dec (spec 67 §2.1), Georgian in ordinary letters, and Barlow Condensed for numbers (V-370).
  */
 
 // The app's number weights: numMedium 600, num 700, numHeavy 800.
 export const barlow = Barlow_Condensed({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-barlow', display: 'swap' });
 
-// The website's subsets (Latin and Georgian, every OpenType feature kept). The app's roles: body and para 400,
-// caption, meta and callout 500, heading and buttons 600, title and headline 700, display 800.
-export const firago = localFont({
+// The app's own files, already cut to Latin and Georgian (GoogleSans-OFL.txt beside them): body 500, small text 600,
+// titles 700.
+export const googleSans = localFont({
   src: [
-    { path: './fonts/FiraGO-Regular.woff2', weight: '400' },
-    { path: './fonts/FiraGO-Medium.woff2', weight: '500' },
-    { path: './fonts/FiraGO-SemiBold.woff2', weight: '600' },
-    { path: './fonts/FiraGO-Bold.woff2', weight: '700' },
-    { path: './fonts/FiraGO-ExtraBold.woff2', weight: '800' },
+    { path: './fonts/GoogleSans_500Medium.ttf', weight: '500' },
+    { path: './fonts/GoogleSans_600SemiBold.ttf', weight: '600' },
+    { path: './fonts/GoogleSans_700Bold.ttf', weight: '700' },
   ],
-  variable: '--font-firago',
+  variable: '--font-google-sans',
   display: 'swap',
 });
 
-export const fontVariables = `${barlow.variable} ${firago.variable}`;
+export const fontVariables = `${barlow.variable} ${googleSans.variable}`;

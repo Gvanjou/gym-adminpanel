@@ -7,7 +7,7 @@ export function PageHeader({ title, lead, children }: { title: string; lead?: st
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="grid gap-1">
-        <h1 className="text-[26px] leading-tight font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-[26px] leading-tight font-bold tracking-tight">{title}</h1>
         {lead ? <p className="max-w-[70ch] text-pretty text-muted">{lead}</p> : null}
       </div>
       {children}
