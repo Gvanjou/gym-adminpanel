@@ -143,7 +143,7 @@ export async function campaignUsesPage(id: string, cursor?: string): Promise<{ l
   const [{ lang, d }, r] = await Promise.all([getI18n(), callApi<CampaignUsesResponse>(`/v1/admin/campaigns/uses?id=${encodeURIComponent(id)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`, { token: await readSession() })]);
   if (!r.ok) return null;
   const t = d.campaigns;
-  const platform: Record<string, string> = { ios: 'iPhone', android: 'Android' };
+  const platform: Record<string, string> = { ios: 'iPhone', android: 'Android', web: t.useWeb };
   return {
     nextCursor: r.data.nextCursor,
     lines: r.data.uses.map((u) =>

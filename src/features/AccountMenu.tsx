@@ -1,6 +1,7 @@
 'use client';
 
-import { ChevronDown, ChevronsUpDown, ChevronUp, LogOut } from 'lucide-react';
+import { ChevronDown, ChevronsUpDown, ChevronUp, LogOut, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import type { Dict, Lang } from '@/i18n';
@@ -71,6 +72,10 @@ export function AccountMenu({ member, lang, d, inline }: { member: Member | null
         <LanguageSwitch lang={lang} label={d.language} wide />
       </div>
       <div className="h-px bg-hairline" />
+      <Link href="/staff-privacy" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-muted transition-colors hover:bg-surface hover:text-text">
+        <ShieldCheck aria-hidden="true" size={18} strokeWidth={2} />
+        {d.staffPrivacy}
+      </Link>
       <form action={signOut}>
         <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-muted transition-colors hover:bg-surface hover:text-text">
           <LogOut aria-hidden="true" size={18} strokeWidth={2} />

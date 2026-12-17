@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const FIELD = 'min-h-11 rounded-xl border border-edge bg-surface px-3.5 text-base text-text placeholder:text-faint focus:border-text';
 const LINK = 'text-iris underline underline-offset-2';
-const PRIMARY = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-iris-deep px-5 text-[15px] font-medium text-white transition-colors hover:bg-iris-hover';
+const PRIMARY = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-iris-deep px-5 text-[15px] font-medium text-on-iris transition-colors hover:bg-iris-hover';
 
 type Query = { q: string; kind: '' | 'pass' | 'discount'; state: '' | 'active' | 'ended'; cursor: string };
 

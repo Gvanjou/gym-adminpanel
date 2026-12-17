@@ -16,6 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getI18n()).d.staff.title };
 }
 
+/** A member without an app can still set one up (security review L4); past the time, an owner's reset reopens it. */
+const setupOpen = (s: StaffMember, now: number) => s.mfaSetupUntil !== null && Date.parse(s.mfaSetupUntil) > now;
+
 function status(d: Dict, lang: Lang, s: StaffMember, now: number) {
   if (s.status === 'invited' && s.inviteExpiresAt) {
     return Date.parse(s.inviteExpiresAt) > now ? (
@@ -80,6 +83,9 @@ async function Body({ lang, d }: { lang: Lang; d: Dict }) {
                   <div className="grid justify-items-start gap-1.5">
                     {status(d, lang, s, now)}
                     {s.mfa ? <Badge tone="iris">{t.mfaOn}</Badge> : s.status !== 'disabled' ? <Badge tone="warn">{t.mfaMissing}</Badge> : null}
+                    {!s.mfa && s.status !== 'disabled' ? (
+                      <p className="text-sm text-faint">{setupOpen(s, now) ? fill(t.mfaSetupBy, { time: formatDateTime(lang, s.mfaSetupUntil!) }) : t.mfaSetupClosed}</p>
+                    ) : null}
                   </div>
                 </td>
                 <td className="whitespace-nowrap text-muted">
@@ -90,7 +96,7 @@ async function Body({ lang, d }: { lang: Lang; d: Dict }) {
                   <td className="text-right">
                     {self ? null : (
                       <div className="inline-flex justify-end gap-2 whitespace-nowrap">
-                        {s.mfa ? <MfaResetControl staffId={s.id} name={s.name} d={t} /> : null}
+                        {s.mfa || (s.status !== 'disabled' && !setupOpen(s, now)) ? <MfaResetControl staffId={s.id} name={s.name} d={t} /> : null}
                         <StatusControl staffId={s.id} name={s.name} active={s.status !== 'disabled'} d={t} />
                       </div>
                     )}

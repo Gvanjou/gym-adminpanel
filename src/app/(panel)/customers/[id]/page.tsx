@@ -169,8 +169,8 @@ async function Body({ id, lang, d }: { id: string; lang: Lang; d: Dict }) {
               {testOnly && proUntil ? <Badge>{fill(t.testPro, { date: proEnd(lang, d, proUntil) })}</Badge> : proNow ? <Badge tone="iris">Pro</Badge> : null}
             </div>
             <p className="text-muted">
+              {/* No phone (Legal 104 A1): none is asked any more, and the ones kept from before wait for the clean-up. */}
               {c.email}
-              {c.profile ? ` · ${c.profile.phone}` : ''}
             </p>
             {c.profile ? (
               <p className="text-sm text-faint">

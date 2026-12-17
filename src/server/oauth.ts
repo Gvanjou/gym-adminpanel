@@ -40,8 +40,8 @@ const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)}
  * and a redirect would still belong to the navigation that came from Google, so the browser wouldn't send it.
  * The refresh starts a new navigation from this page, which carries it.
  */
-const DARK = 'background:#0a0b0d;color:#f4f5f7';
-const LIGHT = 'background:#f6f6fb;color:#0d0f11';
+const DARK = 'background:#1e1e1d;color:#ffffff';
+const LIGHT = 'background:#f2efe7;color:#161511';
 
 export function onward(to: string, text: string, theme: Theme = 'system'): NextResponse {
   // The panel's own ground and text (globals.css), in the visitor's theme; System follows the device.
@@ -52,7 +52,7 @@ export function onward(to: string, text: string, theme: Theme = 'system'): NextR
 
 /** Swaps the return's code for a staff session: in, or back to sign-in with what to say. */
 export async function finishStaffSignIn(origin: string, code: string, returning: string, theme: Theme = 'system'): Promise<NextResponse> {
-  const r = await callApi<AdminSessionResponse>('/v1/admin/session/oauth', { body: { code } });
+  const r = await callApi<AdminSessionResponse>('/v1/admin/session/oauth', { body: { code }, visitor: true });
   const back = (notice: SignInNotice) => NextResponse.redirect(new URL(`/sign-in?auth=${notice}`, origin), 303);
   if (r.ok) {
     const res = onward(r.data.me.mfa === 'ok' ? '/' : SECOND_STEP, returning, theme);

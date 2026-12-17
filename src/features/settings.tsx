@@ -79,7 +79,7 @@ function Origin({ setting, by, d, pending, onReset }: { setting: AdminSetting; b
 }
 
 /**
- * One switch as a card: its icon lights up and the card takes a soft Iris glow while it is on. A
+ * One switch as a card: its icon lights up on a lime fill and the card takes a lime outline while it is on. A
  * switch that changes things for every customer says so, and asks once more over the card itself.
  */
 export function SwitchCard({ setting, label, hint, by, keep, d }: { setting: AdminSetting; label: string; hint: string; by: string | null; keep: string; d: Words }) {
@@ -94,15 +94,10 @@ export function SwitchCard({ setting, label, hint, by, keep, d }: { setting: Adm
       className={`panel relative isolate grid min-w-0 grid-rows-[auto_1fr_auto] gap-4 overflow-hidden p-5 transition-shadow duration-300 ${
         on ? 'shadow-[inset_0_0_0_1px_var(--color-iris-line)]' : ''
       }`}>
-      {/* The glow of a switch that is on, from the corner its icon sits in. */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute -top-24 -left-24 -z-10 size-64 rounded-full bg-[radial-gradient(circle,var(--color-iris-glow),transparent_65%)] transition-opacity duration-500 ${on ? 'opacity-100' : 'opacity-0'}`}
-      />
       <div className="flex items-start justify-between gap-4">
         <span
           aria-hidden="true"
-          className={`grid size-11 shrink-0 place-items-center rounded-2xl transition-colors duration-300 ${on ? 'bg-iris-deep text-white shadow-[0_8px_24px_-8px_var(--color-iris-line)]' : 'bg-elevated text-faint'}`}>
+          className={`grid size-11 shrink-0 place-items-center rounded-2xl transition-colors duration-300 ${on ? 'bg-iris-deep text-on-iris' : 'bg-elevated text-faint'}`}>
           <Icon size={20} strokeWidth={2} />
         </span>
         <button

@@ -11,6 +11,10 @@ export const SESSION_COOKIE = '__Host-gsa_session';
 
 /** Where a session goes until it has given the authenticator code (or set the app up). */
 export const SECOND_STEP = '/sign-in/verify';
+/** The staff privacy notice, shown once per version after the authenticator step (Legal 49 §3). */
+export const NOTICE_STEP = '/sign-in/notice';
+/** The confidentiality undertaking, accepted once per version after the notice (Legal 62 Part A). */
+export const UNDERTAKING_STEP = '/sign-in/undertaking';
 
 /** Max-Age in whole seconds until the api's expiry; 0 (clear) when it is already past or unreadable. */
 export function sessionMaxAge(expiresAt: string, now: number): number {

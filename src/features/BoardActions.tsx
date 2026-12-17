@@ -42,7 +42,7 @@ export function RemoveParticipant({ deviceId, keep, d }: { deviceId: string; kee
     <form action={action} className="grid min-w-64 gap-2 text-left" noValidate>
       <input type="hidden" name="deviceId" value={deviceId} />
       <p className="max-w-[40ch] text-sm text-muted">{d.removeLead}</p>
-      <TextField name="note" label={d.reason} maxLength={300} defaultValue={state.values?.note} error={state.wrong?.includes('note') ? d.reason : null} autoComplete="off" autoFocus />
+      <TextField name="note" label={d.reason} hint={d.reasonKept} maxLength={300} defaultValue={state.values?.note} error={state.wrong?.includes('note') ? d.reason : null} autoComplete="off" autoFocus />
       <div className="flex flex-wrap justify-end gap-2">
         <Button type="button" kind="quiet" small onClick={() => setOpen(false)}>
           {keep}

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Form from 'next/form';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { cache, Suspense, type ReactNode } from 'react';
@@ -8,7 +9,7 @@ import { ChartCard, StatTile } from '@/components/figures';
 import { Badge, Loading, PageHeader, Section, Skeleton, StatGrid, TableSkeleton, TilesSkeleton } from '@/components/layout';
 import { NoAccess } from '@/components/NoAccess';
 import { Status } from '@/components/people';
-import { Notice } from '@/components/ui';
+import { Button, Notice, TextField } from '@/components/ui';
 import { AddCode, CampaignSwitch, CodeSwitch, CreatedCode, EditCampaign, UsesList } from '@/features/campaigns/CampaignActions';
 import { StateMark, Used } from '@/features/campaigns/marks';
 import { formatCount, formatDate, formatGel, fill, type Dict, type Lang } from '@/i18n';
@@ -16,7 +17,7 @@ import type { Campaign, CampaignCode } from '@/lib/api/types';
 import type { ApiResult } from '@/server/api';
 import { campaignUsesPage } from '@/server/campaigns';
 import { niceTicks, compact } from '@/lib/chart';
-import { datesText, makesAnyCode, ruleText, shownState } from '@/lib/campaign';
+import { countedState, datesText, makesAnyCode, periodOf, ruleText, shownState } from '@/lib/campaign';
 import { can, read, requireMe } from '@/server/data';
 import { getI18n } from '@/server/lang';
 import { SECOND_STEP } from '@/server/session';
@@ -26,15 +27,19 @@ const LINK = 'text-iris underline underline-offset-2';
 /** The campaign itself, read once per request for the header, the notices and the arrangement. */
 const campaignOf = cache(async (token: string, id: string) => read.campaign(token, id));
 
-/** A section's read: the member's permission, then the data or the section's own failure (never the page's). */
-async function section<T>(readIt: (token: string) => Promise<ApiResult<T>>): Promise<{ data: T } | { denied: true } | { failed: true }> {
+/**
+ * A section's read: the member's permission, then the data or the section's own failure (never the page's). A 404 means
+ * no such campaign, so the page's not-found, unless `own404`: then it is the section's failure only (a route an older
+ * api doesn't have yet).
+ */
+async function section<T>(readIt: (token: string) => Promise<ApiResult<T>>, own404 = false): Promise<{ data: T } | { denied: true } | { failed: true }> {
   const { token, me } = await requireMe();
   if (!can(me, 'promo.manage')) return { denied: true };
   const r = await readIt(token);
   if (r.ok) return { data: r.data };
   if (r.status === 401) redirect('/sign-in?ended=1');
   if (r.code === 'mfa_required') redirect(SECOND_STEP);
-  if (r.status === 404) notFound();
+  if (r.status === 404 && !own404) notFound();
   return { failed: true };
 }
 
@@ -59,8 +64,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
  * A campaign's page (spec 77 A3): the header with its state and actions, the new code on top right after it was
  * made, then the numbers, the arrangement, the codes and who used them, each read and shown on its own.
  */
-export default async function CampaignPage({ params }: { params: Promise<{ id: string }> }) {
-  const [{ lang, d }, { id }] = await Promise.all([getI18n(), params]);
+export default async function CampaignPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string; to?: string }> }) {
+  const [{ lang, d }, { id }, asked] = await Promise.all([getI18n(), params, searchParams]);
+  const period = periodOf(asked.from, asked.to);
   if (!/^[\w-]{1,64}$/.test(id)) notFound();
   const t = d.campaigns;
   return (
@@ -74,6 +80,14 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       <CreatedCode id={id} d={d} />
       <Suspense fallback={<Loading label={d.common.loading}><TilesSkeleton count={4} /></Loading>}>
         <Numbers id={id} lang={lang} d={d} />
+      </Suspense>
+      <Section title={t.period.title}>
+        <Suspense key={`${period.from}/${period.to}`} fallback={<Loading label={d.common.loading}><TilesSkeleton count={4} /></Loading>}>
+          <Period id={id} period={period} lang={lang} d={d} />
+        </Suspense>
+      </Section>
+      <Suspense fallback={<Loading label={d.common.loading}><Skeleton className="h-24 w-full rounded-2xl" /></Loading>}>
+        <ArrangementSection id={id} lang={lang} d={d} />
       </Suspense>
       <Suspense fallback={<Loading label={d.common.loading}><TableSkeleton rows={3} /></Loading>}>
         <Codes id={id} lang={lang} d={d} />
@@ -112,7 +126,6 @@ async function Head({ id, lang, d }: { id: string; lang: Lang; d: Dict }) {
         </div>
       ) : null}
       {c.state === 'not_started' && c.startsAt ? <Notice>{fill(t.startsNotice, { date: formatDate(lang, c.startsAt) })}</Notice> : null}
-      <Arrangement campaign={c} lang={lang} d={d} />
     </>
   );
 }
@@ -131,6 +144,15 @@ async function ActiveState({ id, t }: { id: string; t: Dict['campaigns'] }) {
   const r = await section((token) => read.campaignFigures(token, id));
   const state = 'data' in r ? shownState('active', r.data.uses, r.data.maxUses) : 'active';
   return <StateMark state={state} t={t} />;
+}
+
+/**
+ * Under the numbers (spec 77 C2), so a code made a moment ago sits right under the header. The same cached read as the
+ * header; if it failed, the header already says so.
+ */
+async function ArrangementSection({ id, lang, d }: { id: string; lang: Lang; d: Dict }) {
+  const r = await section((token) => campaignOf(token, id));
+  return 'data' in r ? <Arrangement campaign={r.data.campaign} lang={lang} d={d} /> : null;
 }
 
 function Arrangement({ campaign: c, lang, d }: { campaign: Campaign; lang: Lang; d: Dict }) {
@@ -185,6 +207,7 @@ async function Numbers({ id, lang, d }: { id: string; lang: Lang; d: Dict }) {
     if (f.paidOrders !== undefined) tiles.push(<StatTile key="paid" label={t.tiles.paidOrders} value={n(f.paidOrders)} />);
     if (f.revenueGel !== undefined) tiles.push(<StatTile key="rev" label={t.tiles.revenue} value={formatGel(lang, Math.round(f.revenueGel * 100))} />);
     if (f.refunded) tiles.push(<StatTile key="ref" label={t.tiles.refunded} value={n(f.refunded)} />);
+    if (f.counted !== undefined && f.refunded) tiles.push(<StatTile key="cnt" label={t.tiles.counted} value={n(f.counted)}><p className="text-sm text-faint">{t.countedNote}</p></StatTile>);
     if (f.freeUses) tiles.push(<StatTile key="free" label={t.tiles.freeUses} value={n(f.freeUses)} />);
     if (f.renewed !== undefined) tiles.push(<StatTile key="ren" label={t.tiles.renewed} value={n(f.renewed)} />);
   }
@@ -202,6 +225,44 @@ async function Numbers({ id, lang, d }: { id: string; lang: Lang; d: Dict }) {
           />
         </ChartCard>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * The partner statement's totals for a period (Legal 73 P3, agreement v0.2 Schedule 2): last Tbilisi month unless other
+ * days are asked. Totals only; the uses list below is for staff, never for the partner.
+ */
+async function Period({ id, period, lang, d }: { id: string; period: { from: string; to: string; wrong: boolean }; lang: Lang; d: Dict }) {
+  const t = d.campaigns;
+  const r = await section((token) => read.campaignPeriod(token, id, period.from, period.to), true);
+  if ('denied' in r) return null;
+  const n = (v: number) => formatCount(lang, v);
+  const p = 'data' in r ? r.data : null;
+  const tiles: ReactNode[] = p ? [<StatTile key="used" label={t.tiles.used} value={n(p.uses)} />] : [];
+  if (p?.paidOrders !== undefined) tiles.push(<StatTile key="paid" label={t.tiles.paidOrders} value={n(p.paidOrders)} />);
+  if (p?.refunded !== undefined) tiles.push(<StatTile key="ref" label={t.tiles.refunded} value={n(p.refunded)} />);
+  if (p?.counted !== undefined) {
+    const state = countedState(period.to);
+    tiles.push(
+      <StatTile key="cnt" label={t.tiles.counted} value={n(p.counted)}>
+        <p className="text-sm text-faint">{t.countedNote}</p>
+        <p className="text-sm text-muted">{state.final ? t.countedFinal : fill(t.countedProvisional, { date: formatDate(lang, `${state.until}T12:00:00+04:00`) })}</p>
+      </StatTile>,
+    );
+  }
+  if (p?.revenueGel !== undefined) tiles.push(<StatTile key="rev" label={t.tiles.revenue} value={formatGel(lang, Math.round(p.revenueGel * 100))} />);
+  return (
+    <div className="grid gap-4">
+      <p className="text-sm text-muted">{t.period.note}</p>
+      {/* A GET form: the period lives in the address, so a statement's page can be reopened as it was. */}
+      <Form action={`/campaigns/${id}`} scroll={false} className="flex flex-wrap items-end gap-3">
+        <TextField name="from" type="date" label={t.period.from} defaultValue={period.from} required className="w-44" />
+        <TextField name="to" type="date" label={t.period.to} defaultValue={period.to} required className="w-44" />
+        <Button type="submit" kind="secondary">{t.period.show}</Button>
+      </Form>
+      {period.wrong ? <Notice>{t.period.wrong}</Notice> : null}
+      {'failed' in r ? <Failed id={id} t={t} tryAgain={d.common.tryAgain} /> : <StatGrid>{tiles}</StatGrid>}
     </div>
   );
 }

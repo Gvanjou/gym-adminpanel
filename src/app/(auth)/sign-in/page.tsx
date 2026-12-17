@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { Notice } from '@/components/ui';
@@ -40,6 +41,9 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
       {ended ? <Notice>{d.signIn.ended}</Notice> : null}
       {/* Google first (plan/54 G4); the email code stays until the Tester passes the new flow (§8 D4). */}
       <SignInForm d={d} providers={signIn.google || signIn.apple ? <GoogleSignIn d={d} providers={signIn} notice={notice} notInvited={notInvited} /> : null} />
+      <Link href="/staff-privacy" className="justify-self-center text-sm text-faint underline underline-offset-4 transition-colors hover:text-text">
+        {d.nav.staffPrivacy}
+      </Link>
     </main>
   );
 }

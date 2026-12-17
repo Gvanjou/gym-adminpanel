@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { dict } from '@/i18n';
+import { BEFORE_CAMPAIGNS_ID } from '@/lib/api/types';
 
-import { adminOnly, codeInputFrom, createRequestFrom, dayOf, makesAnyCode, PASS_LENGTHS, rowState, ruleText, shortPass, summaryText, updateRequestFrom, wrongLine } from './campaign';
+import { adminOnly, codeInputFrom, countedState, createRequestFrom, dayOf, makesAnyCode, PASS_LENGTHS, periodOf, rowState, ruleText, shortPass, summaryText, updateRequestFrom, wrongLine } from './campaign';
 
 const en = dict('en');
 const discount = { name: 'Gym X January', kind: 'discount', unit: 'percent', amount: '20', uses: '100', plan_monthly: 'on', plan_half_year: 'on', plan_yearly: 'on', codeChoice: 'random' };
@@ -18,6 +19,11 @@ describe('New campaign: what the server is sent', () => {
     const gel = createRequestFrom({ ...discount, unit: 'gel', amount: '23,99', noLimit: 'on', plan_half_year: '' });
     expect(gel).toMatchObject({ ok: true, request: { code: { priceGel: 23.99, plans: ['monthly', 'yearly'], maxUses: null } } });
     expect(gel.ok && 'percent' in gel.request.code).toBe(false);
+  });
+
+  it('a 100 % or word code keeps its limit even with "No limit" ticked (security review L1)', () => {
+    expect(createRequestFrom({ ...discount, amount: '100', noLimit: 'on' })).toMatchObject({ ok: true, request: { code: { maxUses: 100 } } });
+    expect(createRequestFrom({ ...discount, codeChoice: 'word', word: 'GYMX', noLimit: 'on' })).toMatchObject({ ok: true, request: { code: { maxUses: 100 } } });
   });
 
   it('dates are whole Tbilisi days: the first from its start, the last to its end; empty means now and no end', () => {
@@ -36,6 +42,10 @@ describe('New campaign: what the server is sent', () => {
 
   it('Edit sends empty notes so the server clears them, and never an Apple note for a pass', () => {
     expect(updateRequestFrom({ name: 'A', partner: '', appleOffer: 'x' }, 'pass')).toEqual({ ok: true, request: { name: 'A', partner: '', arrangement: '', startsAt: '', endsAt: '' } });
+  });
+
+  it('Edit on "Before campaigns" sends only the name and the note, whatever else the form holds', () => {
+    expect(updateRequestFrom({ id: BEFORE_CAMPAIGNS_ID, name: 'Old codes', arrangement: 'x', partner: 'P', endsAt: '2027-01-01' }, 'pass')).toEqual({ ok: true, request: { name: 'Old codes', arrangement: 'x' } });
   });
 });
 
@@ -99,5 +109,41 @@ describe('codes only an owner or administrator may make (the leader, 10 Dec)', (
   it('keeps the ordinary line when the field is wrong for another reason', () => {
     expect(wrongLine(t, 'amount', { ...discount, amount: '3' }, true)).toBe(t.wrong.percent);
     expect(wrongLine(t, 'uses', { ...discount, uses: '0' }, true)).toBe(t.wrong.uses);
+  });
+});
+
+describe('periodOf (Legal 73 statement)', () => {
+  // 1 Jan 02:00 in Tbilisi is still 31 Dec in UTC: the month is Tbilisi's.
+  const newYear = new Date('2026-12-31T22:00:00Z');
+
+  it('keeps the asked days when they are real, in order and at most a year apart', () => {
+    expect(periodOf('2026-11-01', '2026-11-30', newYear)).toEqual({ from: '2026-11-01', to: '2026-11-30', wrong: false });
+    expect(periodOf('2026-12-05', '2026-12-05', newYear)).toEqual({ from: '2026-12-05', to: '2026-12-05', wrong: false });
+  });
+
+  it('falls back to last Tbilisi month, saying so only when days were asked', () => {
+    expect(periodOf(undefined, undefined, newYear)).toEqual({ from: '2026-12-01', to: '2026-12-31', wrong: false });
+    for (const [from, to] of [['2026-11-31', '2026-12-01'], ['2026-12-02', '2026-12-01'], ['2025-11-01', '2026-11-30'], ['2026-11-01', undefined]]) {
+      expect(periodOf(from, to, newYear)).toEqual({ from: '2026-12-01', to: '2026-12-31', wrong: true });
+    }
+    expect(periodOf(undefined, undefined, new Date('2026-03-10T09:00:00Z'))).toMatchObject({ from: '2026-02-01', to: '2026-02-28' });
+  });
+});
+
+describe('counted for partner pay: provisional, then final (agreement v0.3 §5.2)', () => {
+  // November's statement: refunds within 14 days still come off through 15 December, Tbilisi time.
+  it('is provisional through the 15th day after the period ends', () => {
+    expect(countedState('2026-11-30', new Date('2026-12-15T23:59:00+04:00'))).toEqual({ final: false, until: '2026-12-15' });
+    expect(countedState('2026-11-30', new Date('2026-12-01T10:00:00+04:00')).final).toBe(false);
+  });
+
+  it('is final from the next Tbilisi day on', () => {
+    expect(countedState('2026-11-30', new Date('2026-12-16T00:00:00+04:00'))).toEqual({ final: true, until: '2026-12-15' });
+    // 21:00 UTC on 15 Dec is already 16 Dec in Tbilisi.
+    expect(countedState('2026-11-30', new Date('2026-12-15T21:00:00Z')).final).toBe(true);
+  });
+
+  it('crosses a year end', () => {
+    expect(countedState('2026-12-31', new Date('2027-01-15T12:00:00+04:00'))).toEqual({ final: false, until: '2027-01-15' });
   });
 });

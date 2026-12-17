@@ -459,7 +459,7 @@ function MediaTab(props: {
                     <span className="shimmer absolute inset-0" />
                   )}
                   <span className="absolute top-2 left-2 flex gap-1">
-                    {i === 0 ? <span className="rounded-md bg-iris-deep px-1.5 py-0.5 text-xs font-medium text-white">{t.cover}</span> : null}
+                    {i === 0 ? <span className="rounded-md bg-iris-deep px-1.5 py-0.5 text-xs font-medium text-on-iris">{t.cover}</span> : null}
                     {!x.old ? <span className="rounded-md bg-ground/80 px-1.5 py-0.5 text-xs backdrop-blur-sm">{t.fresh}</span> : null}
                   </span>
                   {type ? (
@@ -561,7 +561,7 @@ function PersonChoice({ value, canEdit, onChange, d }: { value: MediaPerson | nu
           role="radio"
           aria-checked={value === p}
           onClick={() => onChange(p)}
-          className={`min-h-8 flex-1 rounded-lg px-2 text-sm transition-colors ${value === p ? 'bg-iris-deep text-white' : 'bg-ground/80 text-muted hover:bg-elevated hover:text-text'}`}>
+          className={`min-h-8 flex-1 rounded-lg px-2 text-sm transition-colors ${value === p ? 'bg-iris-deep text-on-iris' : 'bg-ground/80 text-muted hover:bg-elevated hover:text-text'}`}>
           {d[p]}
         </button>
       ))}

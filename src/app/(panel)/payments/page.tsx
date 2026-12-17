@@ -135,8 +135,11 @@ async function Lists({ q, lang, d }: { q: Query; lang: Lang; d: Dict }) {
   if (!data) return null;
   const [{ orders, nextBefore }, { subscriptions }] = data;
   const openCustomers = can(me, 'customers.view');
+  // No email with an account: this role may not see who paid (security review L6); no account: it was deleted.
   const customer = (userId: string | null, email: string | null) =>
-    userId && email ? (
+    userId && !email ? (
+      <span className="text-faint">{t.emailHidden}</span>
+    ) : userId && email ? (
       openCustomers ? (
         <Link href={`/customers/${userId}`} className={LINK}>
           {email}

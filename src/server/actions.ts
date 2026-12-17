@@ -14,7 +14,10 @@ import { callApi, type ApiFailure } from './api';
 import { getI18n, writeLang } from './lang';
 import { writeTheme } from './theme';
 import { isTheme } from '@/lib/theme';
-import { dropSession, readSession, SECOND_STEP, writeSession } from './session';
+import { STAFF_NOTICE_VERSION } from '@/features/staffNotice';
+import { STAFF_UNDERTAKING_VERSION } from '@/features/staffUndertaking';
+
+import { dropSession, NOTICE_STEP, readSession, SECOND_STEP, UNDERTAKING_STEP, writeSession } from './session';
 
 /*
  * The panel's Server Actions. Next checks each call's origin, the session cookie is read and written
@@ -53,7 +56,7 @@ export async function requestCode(_prev: FormState, data: FormData): Promise<For
   const values = formObject(data);
   const parsed = check(emailSchema, values);
   if (!parsed.ok) return { status: 'error', wrong: parsed.wrong, values };
-  const r = await callApi<AdminCodeResponse>('/v1/admin/session/code', { body: { email: parsed.data.email } });
+  const r = await callApi<AdminCodeResponse>('/v1/admin/session/code', { body: { email: parsed.data.email }, visitor: true });
   if (!r.ok) return failed(r, values);
   return { status: 'ok', values, codeSent: { email: parsed.data.email, resendAfterSec: r.data.resendAfterSec, at: Date.now() } };
 }
@@ -63,7 +66,7 @@ export async function verifyCode(prev: FormState, data: FormData): Promise<FormS
   const values = { ...prev.values, ...formObject(data) };
   const parsed = check(codeSchema, values);
   if (!parsed.ok) return { ...prev, status: 'error', wrong: parsed.wrong, message: undefined, values };
-  const r = await callApi<AdminSessionResponse>('/v1/admin/session/verify', { body: parsed.data });
+  const r = await callApi<AdminSessionResponse>('/v1/admin/session/verify', { body: parsed.data, visitor: true });
   if (!r.ok) {
     if (r.code === 'invalid_code') return { ...prev, status: 'error', wrong: undefined, message: (await getI18n()).d.signIn.wrongCode, values };
     return { ...prev, ...(await failed(r, values)) };
@@ -80,6 +83,8 @@ export type MfaSetupState = { status: 'idle' | 'error' | 'ok'; message?: string;
 export async function startMfaSetup(): Promise<MfaSetupState> {
   const r = await callApi<MfaSetupResponse>('/v1/admin/mfa/setup', { body: {}, token: await readSession() });
   if (!r.ok) {
+    // An app already set up goes on to the code step; a set-up window that has passed can only be reopened by an owner.
+    if (r.code === 'conflict' && r.details?.reason === 'setup_closed') return { status: 'error', message: (await getI18n()).d.mfa.setupClosed };
     if (r.code === 'conflict') redirect('/');
     return { status: 'error', message: (await failed(r)).message };
   }
@@ -110,6 +115,23 @@ export async function verifyMfa(_prev: FormState, data: FormData): Promise<FormS
     if (r.code === 'invalid_code') return { status: 'error', message: (await getI18n()).d.mfa.wrong, values };
     return failed(r, values);
   }
+  redirect('/');
+}
+
+/** "Continue" on the staff privacy notice: recorded once per version (Legal 49 §3), then the panel. */
+export async function confirmNotice(): Promise<void> {
+  const r = await callApi<{ version: string }>('/v1/admin/me/notice', { body: { version: STAFF_NOTICE_VERSION }, token: await readSession() });
+  if (!r.ok && r.status === 401) redirect('/sign-in?ended=1');
+  if (!r.ok) redirect(`${NOTICE_STEP}?failed=1`);
+  redirect('/');
+}
+
+/** The undertaking is an acceptance: only a ticked box sends it, so the record never says more than the member did. */
+export async function acceptUndertaking(data: FormData): Promise<void> {
+  if (data.get('accept') !== 'on') redirect(`${UNDERTAKING_STEP}?unticked=1`);
+  const r = await callApi<{ version: string }>('/v1/admin/me/undertaking', { body: { version: STAFF_UNDERTAKING_VERSION, accepted: true }, token: await readSession() });
+  if (!r.ok && r.status === 401) redirect('/sign-in?ended=1');
+  if (!r.ok) redirect(`${UNDERTAKING_STEP}?failed=1`);
   redirect('/');
 }
 

@@ -26,7 +26,7 @@ export function GiveProForm({ userId, d }: { userId: string; d: Dict }) {
       </div>
       <div className="grid gap-3 md:grid-cols-[8rem_1fr_auto] md:items-start">
         <TextField name="days" label={t.days} type="number" inputMode="numeric" min={1} max={366} defaultValue={values.days ?? '30'} error={err('days')} />
-        <TextField name="note" label={t.reason} hint={t.reasonHint} maxLength={300} defaultValue={values.note} error={err('note')} autoComplete="off" />
+        <TextField name="note" label={t.reason} hint={t.reasonKept} maxLength={300} defaultValue={values.note} error={err('note')} autoComplete="off" />
         <SubmitButton className="md:mt-[26px]">{t.giveButton}</SubmitButton>
       </div>
       {state.status === 'error' && state.message ? <Notice tone="error">{state.message}</Notice> : null}
@@ -51,7 +51,7 @@ export function EndPro({ userId, entitlementId, d }: { userId: string; entitleme
     <form action={action} className="grid min-w-64 gap-2 text-left" noValidate>
       <input type="hidden" name="userId" value={userId} />
       <input type="hidden" name="entitlementId" value={entitlementId} />
-      <TextField name="note" label={t.reason} maxLength={300} defaultValue={state.values?.note} error={state.wrong?.includes('note') ? d.invalid.note : null} autoComplete="off" autoFocus />
+      <TextField name="note" label={t.reason} hint={t.reasonKept} maxLength={300} defaultValue={state.values?.note} error={state.wrong?.includes('note') ? d.invalid.note : null} autoComplete="off" autoFocus />
       {state.status === 'error' && state.message ? <Notice tone="error">{state.message}</Notice> : null}
       <div className="flex flex-wrap justify-end gap-2">
         <Button type="button" kind="quiet" small onClick={() => setOpen(false)}>
@@ -124,7 +124,7 @@ export function DeleteCustomer({ userId, paidUntil, appleRenews, d }: { userId: 
       ) : null}
       <div className="grid gap-3">
         <TextField name="confirmEmail" label={t.deleteConfirm} type="email" autoComplete="off" defaultValue={state.values?.confirmEmail} error={err('confirmEmail')} />
-        <TextField name="note" label={t.reason} maxLength={300} defaultValue={state.values?.note} error={err('note')} autoComplete="off" />
+        <TextField name="note" label={t.reason} hint={t.reasonKept} maxLength={300} defaultValue={state.values?.note} error={err('note')} autoComplete="off" />
       </div>
       <SubmitButton kind="danger" className="md:mt-[26px]">
         {t.deleteYes}

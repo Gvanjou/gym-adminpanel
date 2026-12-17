@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { visitorIpHeaders } from './visitorIp';
+
 /**
  * The only way the panel talks to our `api` function (plan/44 D2): from the panel's server, never the
  * browser. The session token goes in the Authorization header and is never logged or returned.
@@ -32,11 +34,18 @@ export function apiBase(): string {
 
 export async function callApi<T>(
   path: `/v1/admin/${string}`,
-  init: { method?: 'GET' | 'POST'; body?: unknown; token?: string | null } = {},
+  init: {
+    method?: 'GET' | 'POST';
+    body?: unknown;
+    token?: string | null;
+    /** A sign-in call: send the visitor's signed IP (visitorIp.ts). */
+    visitor?: boolean;
+  } = {},
 ): Promise<ApiResult<T>> {
   const headers: Record<string, string> = { Accept: 'application/json', 'x-region': EDGE_REGION };
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
   if (init.token) headers.Authorization = `Bearer ${init.token}`;
+  if (init.visitor) Object.assign(headers, await visitorIpHeaders());
   let res: Response;
   try {
     res = await fetch(`${apiBase()}${path}`, {

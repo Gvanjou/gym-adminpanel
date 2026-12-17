@@ -4,7 +4,7 @@ import { useActionState, useCallback, useEffect, useId, useRef, useState, useSyn
 
 import { Button, Notice, SubmitButton, TextAreaField, TextField } from '@/components/ui';
 import type { Dict, Lang } from '@/i18n';
-import { CAMPAIGN_LIMITS as L, DISCOUNT_PLANS, type Campaign } from '@/lib/api/types';
+import { BEFORE_CAMPAIGNS_ID, CAMPAIGN_LIMITS as L, DISCOUNT_PLANS, type Campaign } from '@/lib/api/types';
 import { dayOf } from '@/lib/campaign';
 import { addCode, campaignUsesPage, setCampaignActive, setCodeActive, updateCampaign, type CampaignFormState } from '@/server/campaigns';
 
@@ -79,7 +79,10 @@ export function CampaignSwitch({ id, active, t }: { id: string; active: boolean;
   );
 }
 
-/** Edit: name, partner, arrangement, dates and the Apple note. The kind is shown, never changed. */
+/**
+ * Edit: name, partner, arrangement, dates and the Apple note. The kind is shown, never changed. "Before campaigns" gets
+ * only the name and the note (spec 77 C2): an end date there would stop every old code at once.
+ */
 export function EditCampaign({ campaign, label, d, openWith }: { campaign: Campaign; label: string; d: Dict; openWith?: 'button' | 'link' }) {
   const t = d.campaigns;
   const [open, setOpen] = useState(false);
@@ -89,6 +92,7 @@ export function EditCampaign({ campaign, label, d, openWith }: { campaign: Campa
     return next;
   }, IDLE);
   const titleId = useId();
+  const old = campaign.id === BEFORE_CAMPAIGNS_ID;
   useResultToast(state, false);
   const v = state.status === 'error' ? (state.values ?? {}) : {};
   const lines = state.status === 'error' ? (state.fields ?? {}) : {};
@@ -115,13 +119,15 @@ export function EditCampaign({ campaign, label, d, openWith }: { campaign: Campa
             {t.kinds[campaign.kind]} · {t.kindFixed}
           </p>
           <TextField name="name" label={t.name} maxLength={L.name} required defaultValue={value('name', v.name)} error={lines.name} autoComplete="off" />
-          <TextField name="partner" label={t.partner} maxLength={L.partner} defaultValue={value('partner', v.partner)} error={lines.partner} autoComplete="off" />
+          {old ? null : <TextField name="partner" label={t.partner} maxLength={L.partner} defaultValue={value('partner', v.partner)} error={lines.partner} autoComplete="off" />}
           <TextAreaField name="arrangement" label={t.arrangement} hint={t.arrangementHint} maxLength={L.arrangement} rows={3} defaultValue={value('arrangement', v.arrangement)} error={lines.arrangement} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField name="startsAt" label={t.startsAt} type="date" defaultValue={value('startsAt', v.startsAt)} error={lines.startsAt} />
-            <TextField name="endsAt" label={t.endsAt} type="date" defaultValue={value('endsAt', v.endsAt)} error={lines.endsAt} />
-          </div>
-          {campaign.kind === 'discount' ? <TextField name="appleOffer" label={t.appleOffer} hint={t.appleOfferHint} maxLength={L.appleOffer} defaultValue={value('appleOffer', v.appleOffer)} error={lines.appleOffer} autoComplete="off" /> : null}
+          {old ? null : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField name="startsAt" label={t.startsAt} type="date" defaultValue={value('startsAt', v.startsAt)} error={lines.startsAt} />
+              <TextField name="endsAt" label={t.endsAt} type="date" defaultValue={value('endsAt', v.endsAt)} error={lines.endsAt} />
+            </div>
+          )}
+          {campaign.kind === 'discount' && !old ? <TextField name="appleOffer" label={t.appleOffer} hint={t.appleOfferHint} maxLength={L.appleOffer} defaultValue={value('appleOffer', v.appleOffer)} error={lines.appleOffer} autoComplete="off" /> : null}
           {state.status === 'error' && state.message ? <Notice tone="error">{state.message}</Notice> : null}
           <div className="flex flex-wrap justify-end gap-2">
             <Button kind="secondary" type="button" onClick={() => setOpen(false)}>

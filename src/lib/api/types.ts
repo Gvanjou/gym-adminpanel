@@ -50,10 +50,12 @@ export type AdminErrorCode =
   | 'invalid_video' // 400: an uploaded video can't be used (details.problem: VideoProblem)
   | 'invalid_media' // 400: a gallery file can't be used (details.problem: MediaProblem, details.index: its place in the list)
   | 'invalid_training' // 400: training data broke a rule (details.problems: TrainingProblem[])
-  | 'mfa_required'; // 403: the session hasn't passed the authenticator step (details.mfa: 'setup' | 'code')
+  | 'mfa_required' // 403: the session hasn't passed the authenticator step (details.mfa: 'setup' | 'code')
+  | 'texts_required'; // 403: member data waits for the current staff notice or undertaking (details.step: 'notice' | 'undertaking')
 
 export type ConflictReason =
   | 'self' // nobody changes their own role or switches themself off
+  | 'setup_closed' // MFA set-up: the window has passed; an owner's reset reopens it
   | 'last_owner' // one active owner must remain
   | 'exists' // the email is already a member
   | 'no_draft' // publish or discard without a saved draft
@@ -97,6 +99,27 @@ export interface AdminMe {
    * shows it as a banner to staff who can read the audit log. Null when there was none.
    */
   aiBudgetChange?: AiBudgetChange | null;
+  /**
+   * The version of the staff privacy notice this member last confirmed (Legal 49 §3), from their newest
+   * `staff.notice_seen` audit row; null before the first. The panel shows the notice once while it differs from its own.
+   */
+  noticeSeen?: string | null;
+  /**
+   * The version of the staff confidentiality undertaking this member last accepted (Legal 62 Part A), from their newest
+   * `staff.undertaking_accepted` audit row; null before the first. The panel asks for it while it differs from its own.
+   */
+  undertakingAccepted?: string | null;
+}
+
+/** POST /v1/admin/me/notice: the member read the staff privacy notice of this version (a date, YYYY-MM-DD). */
+export interface AdminNoticeRequest {
+  version: string;
+}
+
+/** POST /v1/admin/me/undertaking: the member accepts the confidentiality undertaking of this version. */
+export interface AdminUndertakingRequest {
+  version: string;
+  accepted: true;
 }
 
 /** One change to an AI budget setting, from its `ai.budget.set` audit row. */
@@ -122,10 +145,22 @@ export interface AdminSessionResponse {
   me: AdminMe;
 }
 
+/**
+ * The current staff privacy notice (Legal 49 §3) and confidentiality undertaking (Legal 62 Part A). Routes that show or
+ * change member data answer 403 texts_required until the member has confirmed these versions or later, so the rule
+ * holds outside the panel too. The panel's own copies (admin/src/features) change together with these.
+ */
+export const STAFF_NOTICE_VERSION = '2026-12-18';
+export const STAFF_UNDERTAKING_VERSION = '2026-12-12';
+
 // GET /v1/admin/me → AdminMe.  POST /v1/admin/session/sign-out → { signedOut: true }.
+// POST /v1/admin/me/notice AdminNoticeRequest → { version }: records `staff.notice_seen` once per version.
 // Until AdminMe.mfa is 'ok', every other route answers 403 mfa_required; these four work.
 
-/** POST /v1/admin/mfa/setup: a new secret for the member's app. 409 conflict 'enrolled' when one is set up. */
+/**
+ * POST /v1/admin/mfa/setup: a new secret for the member's app. 409 conflict 'enrolled' when one is set up; 'setup_closed' when
+ * the set-up window has passed (an owner's reset reopens it for 24 hours).
+ */
 export interface MfaSetupResponse {
   secret: string; // base32, for typing in by hand
   uri: string; // otpauth://totp/…, for the QR code
@@ -198,6 +233,7 @@ export interface StaffMember {
   createdAt: string;
   sessions: number; // open right now
   mfa: boolean; // has an authenticator app set up
+  mfaSetupUntil: string | null; // no app yet: setting one up is open until then; past it, an owner's reset reopens it
 }
 
 /** GET /v1/admin/staff (staff.view) */
@@ -624,7 +660,7 @@ export interface DeleteCustomerRequest {
 
 export interface AdminOrder extends CustomerOrder {
   userId: string | null; // null once the account was deleted
-  email: string | null;
+  email: string | null; // null too for a role without customers.view (security review L6)
 }
 
 /**
@@ -648,7 +684,8 @@ export const SUBSCRIPTION_FILTERS: readonly SubscriptionFilter[] = ['all', 'due'
 export interface SubscriptionsResponse {
   subscriptions: {
     userId: string;
-    email: string;
+    /** null for a role without customers.view (security review L6). */
+    email: string | null;
     plan: ProPlanName;
     status: 'active' | 'canceled';
     endsAt: string;
@@ -1009,13 +1046,15 @@ export interface SettingSpec {
   fallback: string;
   min?: number;
   max?: number;
+  /** An 'emails' list that may instead be `*` alone, meaning every account. */
+  everyone?: true;
 }
 
 export const APP_SETTINGS: readonly SettingSpec[] = [
   { name: 'PAYWALL_ENABLED', group: 'switches', kind: 'bool', fallback: 'false' },
   { name: 'WEB_PAYMENTS_ENABLED', group: 'switches', kind: 'bool', fallback: 'false' },
   { name: 'TEST_PURCHASES_ENABLED', group: 'switches', kind: 'bool', fallback: 'false' },
-  { name: 'TEST_PURCHASE_TESTERS', group: 'payments', kind: 'emails', fallback: '' },
+  { name: 'TEST_PURCHASE_TESTERS', group: 'payments', kind: 'emails', fallback: '', everyone: true },
   { name: 'ACCOUNTS_ENABLED', group: 'switches', kind: 'bool', fallback: 'true' },
   { name: 'PUSH_ENABLED', group: 'switches', kind: 'bool', fallback: 'true' },
   { name: 'LEADERBOARDS_ENABLED', group: 'switches', kind: 'bool', fallback: 'true' },
@@ -1032,7 +1071,7 @@ export const APP_SETTINGS: readonly SettingSpec[] = [
   { name: 'PRIVACY_URL', group: 'links', kind: 'url', fallback: '' },
   { name: 'TERMS_VERSION', group: 'links', kind: 'text', fallback: '1' },
   { name: 'SUPPORT_EMAIL', group: 'links', kind: 'email', fallback: '' },
-  { name: 'FLITT_TEST_EMAILS', group: 'payments', kind: 'emails', fallback: '' },
+  { name: 'FLITT_TEST_EMAILS', group: 'payments', kind: 'emails', fallback: '', everyone: true },
   { name: 'COACH_ENABLED', group: 'switches', kind: 'bool', fallback: 'false' },
   // Apps below this coach protocol get "please update" instead of an answer (Legal 33 §4); 1 = from 9443991d on.
   { name: 'COACH_MIN_CLIENT', group: 'coach', kind: 'int', fallback: '0', min: 0, max: 1000 },
@@ -1075,6 +1114,7 @@ export function parseSetting(spec: SettingSpec, value: string): string | null {
       return EMAIL.test(v) && v.length <= 254 ? v.toLowerCase() : null;
     case 'emails': {
       const list = v.split(/[\s,]+/).filter(Boolean).map((e) => e.toLowerCase());
+      if (spec.everyone && list.length === 1 && list[0] === '*') return '*';
       return list.length <= 50 && list.every((e) => EMAIL.test(e) && e.length <= 254) ? [...new Set(list)].join(',') : null;
     }
     case 'text':
@@ -1133,6 +1173,12 @@ export interface PromoUsesResponse {
 // Every promo code belongs to a campaign. The codes made before campaigns sit in one pass campaign named
 // "Before campaigns". The routes above (/v1/admin/promos*) keep working for the old screen and put a new code
 // there.
+
+/**
+ * "Before campaigns" (the migration's fixed id). Only its name and note (`arrangement`) can change (spec 77 C2): an end
+ * date there would stop every old code at once.
+ */
+export const BEFORE_CAMPAIGNS_ID = '00000000-0000-4000-8000-000000000071';
 
 export type CampaignKind = 'pass' | 'discount';
 /** Worked out by the server from `active` and the dates: not_started before startsAt, ended after endsAt. */
@@ -1276,7 +1322,8 @@ export interface CampaignCreateResponse {
 
 /**
  * POST /v1/admin/campaigns/update { id, name?, partner?, arrangement?, appleOffer?, startsAt?, endsAt? } → { campaign }.
- * The kind never changes. A field sent as null or "" is cleared (name excepted).
+ * The kind never changes. A field sent as null or "" is cleared (name excepted). On "Before campaigns" any field but
+ * name and arrangement is 400 `invalid_request` with `details.field`.
  * POST /v1/admin/campaigns/active { id, active } → { campaign }: off stops its codes at once; Pro already given stays.
  * GET  /v1/admin/campaigns/one?id= → { campaign }
  */
@@ -1308,6 +1355,8 @@ export interface CampaignFiguresResponse {
   revenueGel?: number;
   /** Discount: orders refunded after paying (counted in paidOrders too). */
   refunded?: number;
+  /** Discount: the orders counted for partner pay, paid orders minus refunded ones (Legal 73 P1, agreement v0.2). */
+  counted?: number;
   /** Discount: 100 % uses, which have no order. */
   freeUses?: number;
   laterPaid?: number;
@@ -1317,8 +1366,28 @@ export interface CampaignFiguresResponse {
 }
 
 /**
+ * GET /v1/admin/campaigns/period?id=&from=&to= → a campaign's totals for Tbilisi days `from` to `to` (yyyy-mm-dd, both
+ * included, at most a year), for the partner statement (Legal 73 P3, agreement v0.2 Schedule 2): totals only, never
+ * single uses or orders. A use counts on its day, an order on the day it was paid. The paid figures are discount only.
+ */
+export interface CampaignPeriodResponse {
+  from: string;
+  to: string;
+  uses: number;
+  paidOrders?: number;
+  refunded?: number;
+  /** Paid orders minus refunded ones: what the partner's pay is counted on. */
+  counted?: number;
+  revenueGel?: number;
+}
+
+/** The longest period one statement may cover, in days (both ends included). */
+export const CAMPAIGN_PERIOD_MAX_DAYS = 366;
+
+/**
  * GET /v1/admin/campaigns/uses?id=&cursor= → newest first, 50 a page. No names or emails.
- * Pass: when, until when, kind of phone. Discount: when, plan, amount paid (0 for a 100 % use), refunded.
+ * Pass: when, until when, kind of phone ('web' for a use on the website's account page). Discount: when, plan, amount
+ * paid (0 for a 100 % use), refunded.
  */
 export type CampaignUse =
   | { kind: 'pass'; at: string; expiresAt: string | null; platform: string }

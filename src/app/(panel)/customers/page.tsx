@@ -97,7 +97,7 @@ async function Rows({ q, lang, d }: { q: Query; lang: Lang; d: Dict }) {
         {fill(t.found, { n: total })}
       </p>
       {customers.length ? (
-        <Table label={t.table} head={[t.colCustomer, t.colPhone, t.colPro, t.colSubscription, t.colDevices, t.colJoined]}>
+        <Table label={t.table} head={[t.colCustomer, t.colPro, t.colSubscription, t.colDevices, t.colJoined]}>
           {customers.map((c) => (
             <tr key={c.id} className="transition-colors hover:bg-elevated">
               <td>
@@ -109,7 +109,6 @@ async function Rows({ q, lang, d }: { q: Query; lang: Lang; d: Dict }) {
                   </span>
                 </Link>
               </td>
-              <td className="whitespace-nowrap text-muted">{c.phone ?? ''}</td>
               <td>{c.pro ? c.pro.source === 'test' ? <Badge>{fill(t.testProUntil, { date: formatDate(lang, c.pro.until) })}</Badge> : <Badge tone="iris">{fill(t.proUntil, { date: formatDate(lang, c.pro.until) })}</Badge> : <span className="text-sm text-faint">{t.noPro}</span>}</td>
               <td>
                 <span className="flex flex-wrap gap-1.5">

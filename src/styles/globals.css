@@ -1,46 +1,49 @@
 @import "tailwindcss";
 
 /*
- * The app's v2 tokens (design/redesign/02-system.md), as the website uses them. Iris does the interface
- * work, gold is only for something earned, and there is no red, teal or green: errors use the orange
- * `danger`.
+ * The founder's two themes (5 Dec; spec 82), with the app's own values: the lime-and-orange dark here, the warm
+ * light below. The names stay from the old Iris palette so no page changes its classes: `iris` now means the accent.
+ * Gold (orange) is only for something earned; errors are amber `danger`, since orange reads as a reward and there
+ * is no red.
  */
 @theme {
-  --color-ground: #0a0b0d;
-  --color-surface: #131519;
-  --color-elevated: #1b1e23;
-  --color-text: #f4f5f7;
-  --color-muted: #b0b5bd;
-  --color-faint: #959ca6;
-  --color-iris: #9a9cff;
-  --color-iris-soft: rgba(154, 156, 255, 0.14);
-  --color-iris-deep: #4b44d6;
-  /* An Iris button under the pointer, and the tints around Iris and orange (outlines, glows): per theme. */
-  --color-iris-hover: #5a53e6;
-  --color-iris-line: rgba(154, 156, 255, 0.3);
-  --color-iris-glow: rgba(129, 131, 244, 0.18);
-  --color-danger-line: rgba(251, 146, 60, 0.4);
+  --color-ground: #1e1e1d;
+  --color-surface: #272726;
+  --color-elevated: #2f2f2d;
+  --color-text: #ffffff;
+  --color-muted: #e6e6e3;
+  --color-faint: #b0aeaa;
+  /* The accent as text, lines, rings, dots and bars. */
+  --color-iris: #b3cc12;
+  /* A solid selected fill, never a lime tint. */
+  --color-iris-soft: #2f2f2d;
+  /* The lime fill (primary button, on toggle, selected segment), with `on-iris` ink on it; white on lime fails. */
+  --color-iris-deep: #b3cc12;
+  --color-iris-hover: #97ad0a;
+  --color-on-iris: #141410;
+  /* The outlines around a lit control and an error card. */
+  --color-iris-line: rgba(179, 204, 18, 0.4);
+  --color-danger-line: rgba(255, 192, 77, 0.4);
   --color-shadow: rgba(0, 0, 0, 0.45);
   /* A table's header band and a row under the pointer; the veil behind a dialog. */
   --color-wash: rgba(255, 255, 255, 0.02);
   --color-wash-hover: rgba(255, 255, 255, 0.03);
   --color-overlay: rgba(0, 0, 0, 0.65);
-  --color-gold: #d4af5f;
-  --color-danger: #fb923c;
-  /* meaningful boundaries (input outlines, unselected controls), >= 3:1 on the ground */
-  --color-edge: #60666f;
+  --color-gold: #ff8a33;
+  --color-danger: #ffc04d;
+  /* meaningful boundaries (input outlines, unselected controls), >= 3:1 on every layer */
+  --color-edge: #82807a;
   /* decorative separators only */
   --color-hairline: rgba(255, 255, 255, 0.08);
 
   /*
-   * Charts. One series is Iris (a step darker than the interface Iris, inside the band that stays
-   * readable on the dark surface); a second, lesser series is the neutral, always with its label beside
-   * it; an ordered split (plans by length) is the Iris ramp, deep to pale.
+   * Charts. One series is the accent; a second, lesser series is the warm neutral, always with its label beside
+   * it; an ordered split (plans by length) is the lime ramp, deep to pale.
    */
-  --color-chart-1: #8183f4;
-  --color-chart-2: #7d8590;
-  --color-chart-deep: #5b55e0;
-  --color-chart-pale: #c3c4ff;
+  --color-chart-1: #b3cc12;
+  --color-chart-2: #8f8d88;
+  --color-chart-deep: #7a8c00;
+  --color-chart-pale: #d3e07a;
   --color-grid: rgba(255, 255, 255, 0.07);
 
   /* Every role in Google Sans, Georgian in ordinary letters, as the app and the site (V-370); numbers in Barlow. */
@@ -50,67 +53,67 @@
 }
 
 /*
- * Light (founder, 28 Nov): the app's light Iris palette (design/redesign/15), with gold and orange one step darker
- * so every text colour holds 4.5:1 on all three layers here (the app keeps gold and orange off its raised layer
- * instead). The same values twice: chosen in the panel (data-theme), or System following the device.
+ * The warm light (spec 66): paper canvas, white cards, ink text. Lime is only a fill; lime as text and lines is the
+ * darker accent (`iris`, 5.1:1 on `elevated`). The same values twice: chosen in the panel (data-theme), or System
+ * following the device.
  */
 :root[data-theme="light"] {
-  --color-ground: #f6f6fb;
-  --color-surface: #ffffff;
-  --color-elevated: #ecedf7;
-  --color-text: #0d0f11;
-  --color-muted: #4a515b;
-  --color-faint: #575d6c;
-  --color-iris: #4b44d6;
-  --color-iris-soft: rgba(75, 68, 214, 0.1);
-  --color-iris-deep: #4b44d6;
-  --color-iris-hover: #3f38c2;
-  --color-iris-line: rgba(75, 68, 214, 0.3);
-  --color-iris-glow: rgba(75, 68, 214, 0.1);
-  --color-gold: #7c5f1b;
-  --color-danger: #a34a08;
-  --color-danger-line: rgba(163, 74, 8, 0.4);
-  --color-edge: #80869a;
-  --color-hairline: rgba(13, 15, 17, 0.1);
-  --color-shadow: rgba(13, 15, 17, 0.12);
-  --color-wash: rgba(13, 15, 17, 0.025);
-  --color-wash-hover: rgba(13, 15, 17, 0.04);
-  --color-overlay: rgba(13, 15, 17, 0.32);
-  --color-chart-1: #4b44d6;
-  --color-chart-2: #6b7180;
-  --color-chart-deep: #352fa8;
-  --color-chart-pale: #a9a5f2;
-  --color-grid: rgba(13, 15, 17, 0.08);
+  --color-ground: #f2efe7;
+  --color-surface: #fffdf9;
+  --color-elevated: #f2eee5;
+  --color-text: #161511;
+  --color-muted: #46443d;
+  --color-faint: #64615a;
+  --color-iris: #5c6b00;
+  --color-iris-soft: #e9e4d9;
+  --color-iris-deep: #b3cc12;
+  --color-iris-hover: #97ad0a;
+  --color-on-iris: #141410;
+  --color-iris-line: rgba(122, 140, 0, 0.45);
+  --color-gold: #ad4a00;
+  --color-danger: #8f5d00;
+  --color-danger-line: rgba(143, 93, 0, 0.4);
+  --color-edge: #85817a;
+  --color-hairline: rgba(22, 21, 17, 0.08);
+  --color-shadow: rgba(22, 21, 17, 0.12);
+  --color-wash: rgba(22, 21, 17, 0.025);
+  --color-wash-hover: rgba(22, 21, 17, 0.04);
+  --color-overlay: rgba(22, 21, 17, 0.36);
+  --color-chart-1: #7a8c00;
+  --color-chart-2: #77736a;
+  --color-chart-deep: #5c6b00;
+  --color-chart-pale: #d3e07a;
+  --color-grid: rgba(22, 21, 17, 0.08);
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --color-ground: #f6f6fb;
-    --color-surface: #ffffff;
-    --color-elevated: #ecedf7;
-    --color-text: #0d0f11;
-    --color-muted: #4a515b;
-    --color-faint: #575d6c;
-    --color-iris: #4b44d6;
-    --color-iris-soft: rgba(75, 68, 214, 0.1);
-    --color-iris-deep: #4b44d6;
-    --color-iris-hover: #3f38c2;
-    --color-iris-line: rgba(75, 68, 214, 0.3);
-    --color-iris-glow: rgba(75, 68, 214, 0.1);
-    --color-gold: #7c5f1b;
-    --color-danger: #a34a08;
-    --color-danger-line: rgba(163, 74, 8, 0.4);
-    --color-edge: #80869a;
-    --color-hairline: rgba(13, 15, 17, 0.1);
-    --color-shadow: rgba(13, 15, 17, 0.12);
-    --color-wash: rgba(13, 15, 17, 0.025);
-    --color-wash-hover: rgba(13, 15, 17, 0.04);
-    --color-overlay: rgba(13, 15, 17, 0.32);
-    --color-chart-1: #4b44d6;
-    --color-chart-2: #6b7180;
-    --color-chart-deep: #352fa8;
-    --color-chart-pale: #a9a5f2;
-    --color-grid: rgba(13, 15, 17, 0.08);
+    --color-ground: #f2efe7;
+    --color-surface: #fffdf9;
+    --color-elevated: #f2eee5;
+    --color-text: #161511;
+    --color-muted: #46443d;
+    --color-faint: #64615a;
+    --color-iris: #5c6b00;
+    --color-iris-soft: #e9e4d9;
+    --color-iris-deep: #b3cc12;
+    --color-iris-hover: #97ad0a;
+    --color-on-iris: #141410;
+    --color-iris-line: rgba(122, 140, 0, 0.45);
+    --color-gold: #ad4a00;
+    --color-danger: #8f5d00;
+    --color-danger-line: rgba(143, 93, 0, 0.4);
+    --color-edge: #85817a;
+    --color-hairline: rgba(22, 21, 17, 0.08);
+    --color-shadow: rgba(22, 21, 17, 0.12);
+    --color-wash: rgba(22, 21, 17, 0.025);
+    --color-wash-hover: rgba(22, 21, 17, 0.04);
+    --color-overlay: rgba(22, 21, 17, 0.36);
+    --color-chart-1: #7a8c00;
+    --color-chart-2: #77736a;
+    --color-chart-deep: #5c6b00;
+    --color-chart-pale: #d3e07a;
+    --color-grid: rgba(22, 21, 17, 0.08);
     color-scheme: light;
   }
 }

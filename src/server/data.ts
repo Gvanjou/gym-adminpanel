@@ -7,6 +7,7 @@ import type {
   AdminContentItem,
   CampaignCodesResponse,
   CampaignFiguresResponse,
+  CampaignPeriodResponse,
   CampaignListResponse,
   CampaignResponse,
   CampaignUsesResponse,
@@ -39,7 +40,10 @@ import type {
 } from '@/lib/api/types';
 
 import { callApi, type ApiFailure, type ApiResult } from './api';
-import { readSession, SECOND_STEP } from './session';
+import { STAFF_NOTICE_VERSION } from '@/features/staffNotice';
+import { STAFF_UNDERTAKING_VERSION } from '@/features/staffUndertaking';
+
+import { NOTICE_STEP, readSession, SECOND_STEP, UNDERTAKING_STEP } from './session';
 
 /*
  * How a screen reads (plan/44). The api runs next to the database in Sydney, so every call costs a
@@ -69,6 +73,10 @@ export const requireMe = cache(async (): Promise<Signed> => {
   const token = await sessionToken();
   const r = await callApi<AdminMe>('/v1/admin/me', { token });
   if (r.ok && r.data.mfa !== 'ok') redirect(SECOND_STEP);
+  // Once per version of the staff privacy notice, before anything else (Legal 49 §3); an older api leaves it out.
+  if (r.ok && r.data.noticeSeen !== undefined && r.data.noticeSeen !== STAFF_NOTICE_VERSION) redirect(NOTICE_STEP);
+  // Then the confidentiality undertaking, accepted before any member's data is shown (Legal 62 Part A).
+  if (r.ok && r.data.undertakingAccepted !== undefined && r.data.undertakingAccepted !== STAFF_UNDERTAKING_VERSION) redirect(UNDERTAKING_STEP);
   if (r.ok) return { token, me: r.data };
   if (r.status === 401) redirect('/sign-in?ended=1');
   throw failure(r);
@@ -124,6 +132,7 @@ export const read = {
     callApi<CampaignListResponse>(`/v1/admin/campaigns${query({ q: q.q, kind: q.kind, state: q.state, cursor: q.cursor })}`, { token }),
   campaign: (token: string, id: string) => callApi<CampaignResponse>(`/v1/admin/campaigns/one${query({ id })}`, { token }),
   campaignFigures: (token: string, id: string) => callApi<CampaignFiguresResponse>(`/v1/admin/campaigns/figures${query({ id })}`, { token }),
+  campaignPeriod: (token: string, id: string, from: string, to: string) => callApi<CampaignPeriodResponse>(`/v1/admin/campaigns/period${query({ id, from, to })}`, { token }),
   campaignCodes: (token: string, id: string) => callApi<CampaignCodesResponse>(`/v1/admin/campaigns/codes${query({ id })}`, { token }),
   campaignUses: (token: string, id: string, cursor?: string) => callApi<CampaignUsesResponse>(`/v1/admin/campaigns/uses${query({ id, cursor })}`, { token }),
   leaderboards: (token: string) => callApi<LeaderboardsResponse>('/v1/admin/leaderboards', { token }),

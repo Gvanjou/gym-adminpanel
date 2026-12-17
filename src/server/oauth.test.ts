@@ -25,7 +25,7 @@ describe('Google sign-in to the panel (plan/54 G4)', () => {
   });
 
   it('draws in the chosen theme, and follows the device for System', async () => {
-    expect(await onward('/', 'x', 'light').text()).toContain('body{background:#f6f6fb');
+    expect(await onward('/', 'x', 'light').text()).toContain('body{background:#f2efe7');
     expect(await onward('/', 'x', 'dark').text()).not.toContain('prefers-color-scheme');
     expect(await onward('/', 'x').text()).toContain('@media (prefers-color-scheme:light)');
   });

@@ -1,12 +1,12 @@
 'use client';
 
 import { Check, Copy } from 'lucide-react';
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 import { Button, SelectField, TextField } from '@/components/ui';
 import { fill, formatGel, type Dict, type Lang } from '@/i18n';
 import { CAMPAIGN_LIMITS, DISCOUNT_PLANS, type DiscountPreviewResponse } from '@/lib/api/types';
-import { codeInputFrom, PASS_LENGTHS, plansFrom, shortPass, type CampaignField } from '@/lib/campaign';
+import { codeInputFrom, mustLimit, PASS_LENGTHS, plansFrom, shortPass, type CampaignField } from '@/lib/campaign';
 import { previewDiscount } from '@/server/campaigns';
 
 /*
@@ -80,7 +80,8 @@ export function PassBlock({ v, set, lines, d, limited }: { v: Values; set: (patc
 export function DiscountBlock({ v, set, lines, lang, d, onProblem, plansHere, limited }: { v: Values; set: (patch: Values) => void; lines: Lines; lang: Lang; d: Dict; onProblem: (line: string | null) => void; plansHere?: boolean; limited?: boolean }) {
   const t = d.campaigns;
   const unit = v.unit === 'gel' ? 'gel' : 'percent';
-  const noLimit = v.noLimit === 'on';
+  const forced = mustLimit(v);
+  const noLimit = v.noLimit === 'on' && !forced;
   const preview = usePreview(v, lang, d, onProblem);
   // A limited role sees at once why 100 % won't go, rather than a Create button that stays grey.
   const full = limited && unit === 'percent' && (v.amount ?? '').trim() === '100';
@@ -96,6 +97,14 @@ export function DiscountBlock({ v, set, lines, lang, d, onProblem, plansHere, li
               <li key={l}>{l}</li>
             ))}
           </ul>
+        ) : preview.failed ? (
+          // Never an endless shimmer: one quiet line and a retry; Create still works without it.
+          <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted" aria-live="polite">
+            <span>{t.previewFailed}</span>
+            <button type="button" onClick={preview.retry} className="min-h-11 text-iris underline underline-offset-2">
+              {d.common.tryAgain}
+            </button>
+          </p>
         ) : preview.loading ? (
           <div className="grid gap-1.5" aria-hidden="true">
             {plansFrom(v).map((p) => (
@@ -114,11 +123,12 @@ export function DiscountBlock({ v, set, lines, lang, d, onProblem, plansHere, li
           min={1}
           max={CAMPAIGN_LIMITS.maxUses}
           value={noLimit ? '' : (v.uses ?? String(CAMPAIGN_LIMITS.defaultDiscountUses))}
+          hint={forced ? t.limitRequired : undefined}
           readOnly={noLimit}
           onChange={(e) => set({ uses: e.target.value })}
           error={noLimit ? null : lines.uses}
         />
-        <Tick name="noLimit" label={t.noLimit} checked={noLimit} disabled={limited} onChange={(on) => set(on ? { noLimit: 'on' } : { noLimit: '', uses: String(CAMPAIGN_LIMITS.defaultDiscountUses) })} />
+        <Tick name="noLimit" label={t.noLimit} checked={noLimit} disabled={limited || forced} onChange={(on) => set(on ? { noLimit: 'on' } : { noLimit: '', uses: String(CAMPAIGN_LIMITS.defaultDiscountUses) })} />
       </div>
       {limited ? <AdminOnlyNote t={t} /> : null}
     </div>
@@ -168,11 +178,16 @@ export function CodeChoice({ v, set, lines, t }: { v: Values; set: (patch: Value
   );
 }
 
-/** The new code, with Copy. A random code is shown this once; a word can be read again in the codes. */
+/**
+ * The new code, with Copy. A random code is shown this once; a word can be read again in the codes. It takes the focus
+ * when it appears, so the one-time code is the first thing seen and read, after New campaign as after Add a code.
+ */
 export function NewCodeBox({ code, word, t, promos }: { code: string; word: boolean; t: T; promos: Dict['ops']['promos'] }) {
   const [copied, setCopied] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current?.focus(), []);
   return (
-    <div role="status" className="grid gap-3 rounded-2xl bg-iris-soft p-4 shadow-[inset_0_0_0_1px_var(--color-iris-line)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+    <div ref={box} tabIndex={-1} role="status" className="outline-none grid gap-3 rounded-2xl bg-iris-soft p-4 shadow-[inset_0_0_0_1px_var(--color-iris-line)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
       <div className="grid gap-1">
         <p className="text-sm text-muted">{word ? t.madeWord : promos.madeTitle}</p>
         <p className="num text-2xl tracking-wider break-all select-all">{code}</p>
@@ -202,27 +217,30 @@ export function QuietBox({ children, live }: { children: ReactNode; live?: boole
 
 /**
  * The per-plan result for the typed discount, asked from the server a moment after typing stops. Its problem (not
- * below a plan's price, or under the payment page's smallest amount) goes under the Discount field.
+ * below a plan's price, or under the payment page's smallest amount) goes under the Discount field. A failed read
+ * ends the shimmer with one line and a retry: Create still works, and the server checks the prices again then.
  */
 function usePreview(v: Values, lang: Lang, d: Dict, onProblem: (line: string | null) => void) {
   const t = d.campaigns;
-  const parsed = codeInputFrom('discount', { ...v, noLimit: 'on', codeChoice: 'random' });
+  const parsed = codeInputFrom('discount', { ...v, noLimit: '', uses: '1', codeChoice: 'random' });
   const input = parsed.ok && parsed.code.kind === 'discount' ? { percent: parsed.code.percent, priceGel: parsed.code.priceGel, plans: parsed.code.plans ?? [] } : null;
   const key = input ? JSON.stringify(input) : '';
   const [answer, setAnswer] = useState<{ key: string; data: DiscountPreviewResponse | null } | null>(null);
+  // Bumped by "Try again": the same discount is asked once more.
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     if (!key) return;
     let live = true;
     const timer = setTimeout(async () => {
-      const data = await previewDiscount(JSON.parse(key));
+      const data = await previewDiscount(JSON.parse(key)).catch(() => null);
       if (live) setAnswer({ key, data });
     }, 350);
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [key]);
+  }, [key, tries]);
 
   const data = answer && answer.key === key ? answer.data : null;
   const g = (n: number) => formatGel(lang, Math.round(n * 100));
@@ -237,5 +255,10 @@ function usePreview(v: Values, lang: Lang, d: Dict, onProblem: (line: string | n
   }
 
   useEffect(() => onProblem(problem), [problem, onProblem]);
-  return { lines, problem, loading: Boolean(key) && !data };
+  const failed = answer !== null && answer.key === key && answer.data === null;
+  const retry = () => {
+    setAnswer(null);
+    setTries((n) => n + 1);
+  };
+  return { lines, problem, loading: Boolean(key) && !data && !failed, failed, retry };
 }

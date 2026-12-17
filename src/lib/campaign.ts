@@ -1,6 +1,6 @@
 import { fill, formatDate, formatGel, type Dict, type Lang } from '@/i18n';
 
-import { CAMPAIGN_LIMITS as L, DISCOUNT_PLANS, type CampaignCreateRequest, type CampaignKind, type CampaignRow, type CampaignState, type CodeInput, type CodeRule, type CodeNeedsAdmin, type DiscountPlan, type StaffRole, SUPPORT_PASS_MAX_DAYS } from './api/types';
+import { BEFORE_CAMPAIGNS_ID, CAMPAIGN_LIMITS as L, CAMPAIGN_PERIOD_MAX_DAYS, DISCOUNT_PLANS, type CampaignCreateRequest, type CampaignKind, type CampaignRow, type CampaignState, type CodeInput, type CodeRule, type CodeNeedsAdmin, type DiscountPlan, type StaffRole, SUPPORT_PASS_MAX_DAYS } from './api/types';
 
 /*
  * Campaigns (plan/71, spec 77): what the form's values mean, checked the same way in the browser and in the
@@ -49,6 +49,35 @@ const dayEnd = (day: string) => `${day}T23:59:59+04:00`;
 /** The other way, for a date field's value. */
 export const dayOf = (iso: string | null) => (iso ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tbilisi' }).format(new Date(iso)) : '');
 
+/**
+ * The statement's period (Legal 73 P3): the days asked for when both are real days in order and at most a year apart,
+ * else last calendar month in Tbilisi, the usual statement. `wrong` says the asked days were set aside.
+ */
+export function periodOf(from: string | undefined, to: string | undefined, now = new Date()): { from: string; to: string; wrong: boolean } {
+  const real = (v: string | undefined): v is string => Boolean(v && DAY.test(v) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v);
+  if (real(from) && real(to)) {
+    const span = (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
+    if (span >= 1 && span <= CAMPAIGN_PERIOD_MAX_DAYS) return { from, to, wrong: false };
+  }
+  const [y, m] = dayOf(now.toISOString()).split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 2, 1));
+  const last = new Date(Date.UTC(y, m - 1, 0));
+  return { from: first.toISOString().slice(0, 10), to: last.toISOString().slice(0, 10), wrong: Boolean(from || to) };
+}
+
+/** Days after a period's end that its counted total can still change: the 14-day withdrawal and a day's margin (agreement v0.3 §5.2). */
+export const STATEMENT_WAIT_DAYS = 15;
+
+/**
+ * Whether a period's "Counted for partner pay" can still change (agreement v0.3 §5.2): an order withdrawn within 14 days
+ * still comes off, so the total is provisional through the 15th Tbilisi day after the period's last day and final from
+ * the next day on, when the statement may be sent. `until` is that last provisional day.
+ */
+export function countedState(to: string, now = new Date()): { final: boolean; until: string } {
+  const until = new Date(Date.parse(`${to}T00:00:00Z`) + STATEMENT_WAIT_DAYS * 86_400_000).toISOString().slice(0, 10);
+  return { final: dayOf(now.toISOString()) > until, until };
+}
+
 export const plansFrom = (values: Record<string, string>): DiscountPlan[] => DISCOUNT_PLANS.filter((p) => values[`plan_${p}`] === 'on');
 
 /**
@@ -61,6 +90,11 @@ export function codeInputFrom(kind: CampaignKind, v: Record<string, string>, lim
   if (!limited || !parsed.ok) return parsed;
   const reason = adminOnly(parsed.code);
   return reason ? { ok: false, wrong: [ADMIN_ONLY_FIELD[reason]] } : parsed;
+}
+
+/** A 100 % code or a word code: "No limit" is not offered. */
+export function mustLimit(v: Record<string, string>): boolean {
+  return (v.unit !== 'gel' && (v.amount ?? '').trim() === '100') || v.codeChoice === 'word';
 }
 
 function parseCode(kind: CampaignKind, v: Record<string, string>): { ok: true; code: CodeInput } | { ok: false; wrong: CampaignField[] } {
@@ -85,10 +119,11 @@ function parseCode(kind: CampaignKind, v: Record<string, string>): { ok: true; c
   }
   const plans = plansFrom(v);
   if (!plans.length) wrong.push('plans');
-  const noLimit = v.noLimit === 'on';
+  const word = v.codeChoice === 'word' ? wordShown(v.word ?? '') : undefined;
+  // A free code or a word someone can guess always has a limit (security review L1); the api refuses it too.
+  const noLimit = v.noLimit === 'on' && !mustLimit(v);
   const uses = Number(v.uses);
   if (!noLimit && (!WHOLE.test(v.uses ?? '') || uses < 1 || uses > L.maxUses)) wrong.push('uses');
-  const word = v.codeChoice === 'word' ? wordShown(v.word ?? '') : undefined;
   if (word !== undefined && !WORD.test(word)) wrong.push('word');
   if (wrong.length) return { ok: false, wrong };
   return {
@@ -162,6 +197,8 @@ export function updateRequestFrom(v: Record<string, string>, kind: CampaignKind)
   const name = nameOf(v, wrong);
   const notes = noteFields(v, wrong);
   if (wrong.length) return { ok: false as const, wrong };
+  // "Before campaigns" keeps its dates and has no partner (spec 77 C2); the server refuses the rest too.
+  if (v.id === BEFORE_CAMPAIGNS_ID) return { ok: true as const, request: { name, arrangement: notes.arrangement } };
   return {
     ok: true as const,
     request: {

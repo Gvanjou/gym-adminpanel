@@ -3,7 +3,7 @@ import type { Dict } from './en';
 /** The panel's main language. Written as Georgian, not translated word for word. */
 export const ka: Dict = {
   brand: '{brand} ადმინი',
-  nav: { logs: 'ლოგები', settings: 'პარამეტრები', promos: 'პრომოკოდები', campaigns: 'კამპანიები' /* ka draft: Gemini pass */, boards: 'რეიტინგები', push: 'შეტყობინებები', system: 'სისტემა', analytics: 'ანალიტიკა', sections: 'განყოფილებები', dashboard: 'მთავარი', customers: 'მომხმარებლები', payments: 'გადახდები', exercises: 'სავარჯიშოები', media: 'ვიდეოები', content: 'სხვა ტექსტები', staff: 'თანამშრომლები', activity: 'ჟურნალი', signOut: 'გასვლა', menu: 'მენიუ', closeMenu: 'მენიუს დახურვა', language: 'ენა', account: 'ანგარიში და პარამეტრები', coach: 'ტრენერის ინსტრუქციები' },
+  nav: { logs: 'ლოგები', settings: 'პარამეტრები', promos: 'პრომოკოდები', campaigns: 'კამპანიები' /* ka draft: Gemini pass */, boards: 'რეიტინგები', push: 'შეტყობინებები', system: 'სისტემა', analytics: 'ანალიტიკა', sections: 'განყოფილებები', dashboard: 'მთავარი', customers: 'მომხმარებლები', payments: 'გადახდები', exercises: 'სავარჯიშოები', media: 'ვიდეოები', content: 'სხვა ტექსტები', staff: 'თანამშრომლები', activity: 'ჟურნალი', signOut: 'გასვლა', menu: 'მენიუ', closeMenu: 'მენიუს დახურვა', language: 'ენა', account: 'ანგარიში და პარამეტრები', coach: 'ტრენერის ინსტრუქციები', staffPrivacy: 'კონფიდენციალურობა თანამშრომლებისთვის' /* ka draft: Gemini pass */ },
   theme: { label: 'თემა', system: 'სისტემური', light: 'ღია', dark: 'მუქი', toLight: 'ღია თემაზე გადართვა', toDark: 'მუქ თემაზე გადართვა' },
   role: { owner: 'მფლობელი', admin: 'ადმინისტრატორი', content: 'კონტენტის რედაქტორი', support: 'მხარდაჭერა', viewer: 'დამკვირვებელი' },
   roleHint: {
@@ -85,6 +85,18 @@ export const ka: Dict = {
     back: 'ყველა პრობლემა',
     detail: { status: 'სტატუსი', appVersion: 'აპის ვერსია', platform: 'ტელეფონი', fatal: 'გადატვირთვა' },
   },
+  staffNotice: {
+    lead: 'დაწყებამდე წაიკითხე, რას აღრიცხავს პანელი შენზე.', // ka draft: Gemini pass
+    continue: 'გაგრძელება', // ka draft: Gemini pass
+    failed: 'ვერ შევინახეთ, რომ წაიკითხე. სცადე ხელახლა.', // ka draft: Gemini pass
+  },
+  staffUndertaking: {
+    lead: 'სანამ წევრების მონაცემებს ნახავ, წაიკითხე და დაეთანხმე, როგორ მოეპყრობი მათ.', // ka draft: Gemini pass
+    accept: 'წავიკითხე ეს ვალდებულება და ვეთანხმები', // ka draft: Gemini pass
+    continue: 'დათანხმება და გაგრძელება', // ka draft: Gemini pass
+    unticked: 'ვალდებულების მისაღებად მონიშნე ველი.', // ka draft: Gemini pass
+    failed: 'თანხმობა ვერ შევინახეთ. სცადე ხელახლა.', // ka draft: Gemini pass
+  },
   signIn: {
     google: 'Google‑ით გაგრძელება',
     apple: 'Apple‑ით გაგრძელება',
@@ -121,6 +133,7 @@ export const ka: Dict = {
     appCode: 'კოდი აპიდან',
     turnOn: 'ჩართვა',
     wrong: 'კოდი არასწორია ან უკვე გამოყენებულია. დაელოდე აპში შემდეგ კოდს.',
+    setupClosed: 'აპის დაყენების დრო გავიდა. სთხოვე მფლობელს მისი განულება; ამის შემდეგ 24 საათი გექნება.', // ka draft: Gemini pass
     recoveryTitle: 'შეინახე აღდგენის კოდები',
     recoveryLead: 'თუ ტელეფონი დაიკარგა, თითოეული კოდით ერთხელ შეხვალ. კოდები მხოლოდ ახლა ჩანს: შეინახე უსაფრთხო ადგილას, ამ კომპიუტერისგან მოშორებით.',
     download: 'ჩამოტვირთვა',
@@ -230,6 +243,8 @@ export const ka: Dict = {
     roles: 'რა შეუძლია თითოეულ როლს',
     mfaOn: 'აპი ჩართულია',
     mfaMissing: 'აპი ჯერ არ აქვს',
+    mfaSetupBy: 'დაყენება შესაძლებელია {time}-მდე', // ka draft: Gemini pass
+    mfaSetupClosed: 'დაყენების დრო გავიდა: აპის განულება კიდევ 24 საათს გახსნის', // ka draft: Gemini pass
     mfaReset: 'აპის მოხსნა',
     mfaResetYes: 'კი, მოხსენი',
     mfaResetLabel: '{name}: ავთენტიკატორი აპის მოხსნა',
@@ -277,9 +292,13 @@ export const ka: Dict = {
       'staff.disable': 'გამორთო თანამშრომელი',
       'log.resolve': 'პრობლემა გასწორებულად მონიშნა',
       'log.reopen': 'პრობლემა ხელახლა გახსნა',
+      // ka draft: Gemini pass
+      'staff.mfa_setup': 'დაიწყო ავთენტიკატორი აპის დაყენება',
       'staff.mfa_enable': 'ჩართო ავთენტიკატორი აპი',
       'staff.mfa_recovery': 'შევიდა აღდგენის კოდით',
       'staff.mfa_reset': 'მოხსნა თანამშრომლის ავთენტიკატორი აპი',
+      'staff.notice_seen': 'წაიკითხა თანამშრომლების კონფიდენციალურობის შეტყობინება', // ka draft: Gemini pass
+      'staff.undertaking_accepted': 'დაეთანხმა კონფიდენციალურობის ვალდებულებას', // ka draft: Gemini pass
       'exercise.publish': 'გამოაქვეყნა სავარჯიშოს ტექსტი',
       'exercise.discard_draft': 'წაშალა მონახაზი',
       'exercise.restore': 'ძველი ვერსია მონახაზად დააბრუნა',
@@ -298,6 +317,7 @@ export const ka: Dict = {
       'exercise.training': 'შეცვალა, ვის ეძლევა სავარჯიშო',
       'content.publish': 'გამოაქვეყნა ტექსტი',
       'customer.view': 'გახსნა მომხმარებლის გვერდი',
+      'customer.search': 'მოძებნა მომხმარებელი', // ka draft: Gemini pass
       'customer.grant_pro': 'აჩუქა Pro',
       'customer.revoke_pro': 'შეწყვიტა Pro',
       'customer.renew_on': 'ჩართო ავტომატური განახლება',
@@ -378,6 +398,7 @@ export const ka: Dict = {
     days: 'დღე',
     reason: 'მიზეზი',
     reasonHint: 'ინახება მოქმედებების ჟურნალში',
+    reasonKept: 'ინახება აქტივობის ჟურნალში 3 წელი, ანგარიშის წაშლის შემდეგაც. დაწერე მხოლოდ მიზეზი: სახელის, ელფოსტისა და ჯანმრთელობის მონაცემების გარეშე.', // ka draft: Gemini pass (Legal 97 D1)
     giveButton: 'Pro‑ს ჩუქება',
     given: 'Pro ნაჩუქარია {date}-მდე.',
     subscription: 'გამოწერა',
@@ -445,6 +466,8 @@ export const ka: Dict = {
     test: 'სატესტო',
     colCustomer: 'მომხმარებელი',
     deletedAccount: 'წაშლილი ანგარიში',
+    // ka draft: Gemini pass
+    emailHidden: 'ელფოსტა შენი როლისთვის დამალულია',
     noOrders: 'შეკვეთა არ არის.',
     older: 'უფრო ძველი შეკვეთები',
     subFilter: 'ჩვენება',
@@ -806,6 +829,7 @@ export const ka: Dict = {
       remove: 'რეიტინგიდან მოხსნა',
       removeLead: 'წაიშლება მისი ფსევდონიმი, შედეგები და შეჩერებული შედეგები. აპიდან თავიდან შეუძლია შეერთება.',
       reason: 'მიზეზი',
+      reasonKept: 'ინახება აქტივობის ჟურნალში 3 წელი, ანგარიშის წაშლის შემდეგაც. დაწერე მხოლოდ მიზეზი: სახელის, ელფოსტისა და ჯანმრთელობის მონაცემების გარეშე.', // ka draft: Gemini pass (Legal 97 D1)
       removeYes: 'მოხსნა',
       removed: 'რეიტინგიდან მოიხსნა.',
       cities: { tbilisi: 'თბილისი', batumi: 'ბათუმი', kutaisi: 'ქუთაისი', rustavi: 'რუსთავი', zugdidi: 'ზუგდიდი', gori: 'გორი', poti: 'ფოთი', kobuleti: 'ქობულეთი', khashuri: 'ხაშური', samtredia: 'სამტრედია', senaki: 'სენაკი', zestaponi: 'ზესტაფონი', marneuli: 'მარნეული', telavi: 'თელავი', akhaltsikhe: 'ახალციხე', ozurgeti: 'ოზურგეთი', kaspi: 'კასპი', borjomi: 'ბორჯომი', mtskheta: 'მცხეთა', gardabani: 'გარდაბანი' },
@@ -898,8 +922,11 @@ export const ka: Dict = {
     unitHint: '₾ ნიშნავს ფასს, რომელსაც წევრი გადაიხდის.',
     perPlan: '{plan}: პირველი გადახდა {first}, შემდეგ {then}',
     perPlanFree: '{plan}: ერთი პერიოდი უფასოდ, ბარათის და განახლების გარეშე.',
+    previewFailed: 'ფასები ვერ გამოვთვალეთ. შექმნისას ისინი თავიდან შემოწმდება.', // ka draft: Gemini pass
     uses: 'გამოყენების რაოდენობა',
     noLimit: 'ლიმიტის გარეშე',
+    // ka draft: Gemini pass
+    limitRequired: '100 %-იან და სიტყვიან კოდს გამოყენების ლიმიტი ყოველთვის აქვს.',
     more: 'მეტი',
     partner: 'პარტნიორი',
     arrangement: 'შეთანხმება',
@@ -971,7 +998,18 @@ export const ka: Dict = {
     endedNotice: 'ეს კამპანია დასრულდა {date}-ს. მისი კოდები აღარ მუშაობს.',
     changeDates: 'თარიღების შეცვლა',
     startsNotice: 'იწყება {date}-ს.',
-    tiles: { used: 'გამოყენება', codes: 'კოდები', laterPaid: 'მერე გადაიხადა', paidOrders: 'გადახდები', revenue: 'შემოსავალი', refunded: 'დაბრუნებული', freeUses: 'უფასო გამოყენება', renewed: 'განახლდა' },
+    tiles: { used: 'გამოყენება', codes: 'კოდები', laterPaid: 'მერე გადაიხადა', paidOrders: 'გადახდები', revenue: 'შემოსავალი', refunded: 'დაბრუნებული', freeUses: 'უფასო გამოყენება', renewed: 'განახლდა', counted: 'ითვლება პარტნიორის ანაზღაურებაში' }, // ka draft: Gemini pass (counted)
+    countedNote: 'გადახდილი შეკვეთები დაბრუნებულების გამოკლებით.', // ka draft: Gemini pass
+    countedProvisional: 'წინასწარი (ბოლო დღე: {date}): 14 დღეში უარყოფილი შეკვეთა ჯერ კიდევ გამოაკლდება.', // ka draft: Gemini pass
+    countedFinal: 'საბოლოო: მოგვიანებით დაბრუნება მას აღარ ცვლის (ხელშეკრულება §5.2).', // ka draft: Gemini pass
+    period: {
+      title: 'ჯამები პერიოდისთვის', // ka draft: Gemini pass
+      note: 'პარტნიორის ანგარიშისთვის: მხოლოდ ჯამები, თბილისის დღეების მიხედვით. შეკვეთა ითვლება გადახდის დღეს.', // ka draft: Gemini pass
+      from: 'დან', // ka draft: Gemini pass
+      to: 'მდე', // ka draft: Gemini pass
+      show: 'ჩვენება', // ka draft: Gemini pass
+      wrong: 'ეს დღეები ვერ გამოიყენება (დასაწყისი დასასრულის შემდეგაა ან ერთ წელზე მეტია), ამიტომ ნაჩვენებია წინა თვე.', // ka draft: Gemini pass
+    },
     laterPaidNote: 'მხოლოდ ანგარიშები: ტელეფონზე, რომელიც არასდროს შესულა ანგარიშში, კოდის გამოყენებას ვერ ვადევნებთ თვალს.',
     byDay: 'გამოყენება დღეების მიხედვით',
     arrangementTitle: 'შეთანხმება',
@@ -990,6 +1028,7 @@ export const ka: Dict = {
     nobody: 'ჯერ არავის გამოუყენებია.',
     usePass: '{date} · {platform} · Pro {until}-მდე',
     usePassLifetime: '{date} · {platform} · უვადო Pro',
+    useWeb: 'ვებსაიტი', // ka draft: Gemini pass
     useDiscount: '{date} · {plan} · {paid}',
     refunded: 'დაბრუნდა',
     showMore: 'მეტის ჩვენება',

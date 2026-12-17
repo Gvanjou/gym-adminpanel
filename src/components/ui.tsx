@@ -81,7 +81,7 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'secondary' | 'quiet' | 'danger'; small?: boolean; busy?: boolean }) {
   const look =
     kind === 'primary'
-      ? 'bg-iris-deep text-white hover:bg-iris-hover disabled:bg-elevated disabled:text-muted'
+      ? 'bg-iris-deep text-on-iris hover:bg-iris-hover disabled:bg-elevated disabled:text-muted'
       : kind === 'secondary'
         ? 'bg-surface text-text shadow-[inset_0_0_0_1px_var(--color-edge)] hover:bg-elevated disabled:text-faint'
         : kind === 'danger'
